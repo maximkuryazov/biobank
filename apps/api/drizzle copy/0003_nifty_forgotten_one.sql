@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "samples_stand_position_active_uniq" ON "samples" USING btree ("stand_id","rack_position") WHERE stand_id IS NOT NULL AND rack_position IS NOT NULL AND deleted_at IS NULL;

@@ -1,0 +1,25 @@
+bimbo-sandbox.gen-dev.tech {
+	encode zstd gzip
+
+	handle /health {
+		respond "OK" 200
+	}
+
+	@api path /api /api/*
+	handle @api {
+		uri strip_prefix /api
+		reverse_proxy 127.0.0.1:3001 {
+			transport http {
+				versions 1.1
+			}
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:3002 {
+			transport http {
+				versions 1.1
+			}
+		}
+	}
+}

@@ -1,0 +1,73 @@
+﻿# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+
+# Environment files
+.env
+.env.local
+.env.development
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Testing
+coverage/
+.nyc_output/
+
+# TypeScript
+*.tsbuildinfo
+
+# Temporary files
+*.tmp
+.cache/
+api-dev.log
+web-dev.log
+
+# Deploy
+/deploy/.env.preprod
+/deploy/users.env
+
+/archive 
+
+# Local docker compose override (dev-only port mappings)
+compose.override.yml
+
+apps/api/ошибки
+apps/api/.claude
+apps/api/openspec/
+
+
+.pnpm-store/*
+# agent-loop: метаданные флоу, не код проекта
+.agent-loop/
+openspec/*
+apps/web/next-env.d.ts
+
+# Local test artifacts
+apps/web/test-results/
+test-data/

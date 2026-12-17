@@ -1,0 +1,1 @@
+ALTER TABLE "biobank_storages" ADD COLUMN "temperature" integer;

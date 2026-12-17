@@ -1,0 +1,425 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+
+    <!-- ==================== ЛЕГЕНДА ==================== -->
+    <mxCell id="leg_title" value="Легенда" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+      <mxGeometry x="30" y="30" width="120" height="24" as="geometry" />
+    </mxCell>
+    <mxCell id="leg_step" value="Шаг / действие" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="30" y="62" width="150" height="32" as="geometry" />
+    </mxCell>
+    <mxCell id="leg_decision" value="Ветвление / условие" style="rhombus;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0F766E;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="30" y="104" width="150" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="leg_state" value="Состояние экрана (S0–S5)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F766E;strokeColor=#0B5F59;fontColor=#ffffff;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="30" y="162" width="150" height="32" as="geometry" />
+    </mxCell>
+    <mxCell id="leg_future" value="Перспектива (вне scope)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;fontColor=#94A3B8;fontSize=11;dashed=1;" vertex="1" parent="1">
+      <mxGeometry x="30" y="204" width="150" height="32" as="geometry" />
+    </mxCell>
+
+    <!-- ==================== БЛОК: МОДЕЛЬ ИДЕНТИЧНОСТИ АЛИКВОТЫ ==================== -->
+    <mxCell id="identity_title" value="Модель идентичности аликвоты" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontStyle=1;fontSize=12;fontColor=#0F172A;" vertex="1" parent="1">
+      <mxGeometry x="30" y="270" width="280" height="24" as="geometry" />
+    </mxCell>
+    <mxCell id="identity_box" value="&lt;b&gt;Правило 1:&lt;/b&gt; ЛВЛ (lvl) — физический ШК производителя. Глобально уникален. Дубль ЛВЛ → жёсткая ошибка, блокирует.&#xa;&#xa;&lt;b&gt;Правило 2:&lt;/b&gt; ШК (aliquot_number) — неуникален. Дубль ШК (когда нет ЛВЛ) → предупреждение в UI, не блокирует.&#xa;&#xa;&lt;b&gt;Правило 3 (инвариант):&lt;/b&gt; хотя бы один из кодов (ШК или ЛВЛ) должен присутствовать. Оба пустых — невалидно.&#xa;&#xa;Режим «только ЛВЛ» создаёт аликвоту с lvl заполненным и aliquot_number = null." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#16A34A;fontColor=#0F172A;fontSize=11;align=left;verticalAlign=top;" vertex="1" parent="1">
+      <mxGeometry x="30" y="300" width="310" height="140" as="geometry" />
+    </mxCell>
+
+    <!-- ==================== СТАРТ ==================== -->
+    <mxCell id="start" value="СТАРТ" style="ellipse;whiteSpace=wrap;html=1;fillColor=#0F766E;strokeColor=#0B5F59;fontColor=#ffffff;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="640" y="30" width="100" height="48" as="geometry" />
+    </mxCell>
+
+    <!-- ==================== S0: выбор проекта ==================== -->
+    <mxCell id="s0_box" value="S0 — Выбор проекта" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F766E;strokeColor=#0B5F59;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="590" y="110" width="200" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="s0_hint" value="Header: [Проект — выберите]&#xa;Остальное dimmed / disabled" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=10;fontColor=#475569;" vertex="1" parent="1">
+      <mxGeometry x="800" y="110" width="200" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="s0_action" value="Лаборант выбирает проект из селекта" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="590" y="180" width="200" height="36" as="geometry" />
+    </mxCell>
+
+    <!-- S0 → S0_action -->
+    <mxCell id="e_start_s0" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="start" target="s0_box" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_s0_action" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="s0_box" target="s0_action" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- ==================== S1: добавить штатив ==================== -->
+    <mxCell id="s1_box" value="S1 — Проект выбран, штативов нет" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F766E;strokeColor=#0B5F59;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="590" y="250" width="200" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="s1_hint" value="Левая колонка раскрывается:&#xa;§ Проект (badge)&#xa;§ Штатив (активный)&#xa;§ Сканер (dimmed)&#xa;§ Партия: очередь+реквизиты (dimmed)&#xa;&#xa;Правая: CTA «+ Добавить штатив»" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=10;fontColor=#475569;" vertex="1" parent="1">
+      <mxGeometry x="800" y="250" width="220" height="110" as="geometry" />
+    </mxCell>
+    <mxCell id="s1_stand_action" value="Лаборант вводит ШК штатива&#xa;или сканирует его&#xa;(размер матрицы rows×cols из справочника)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="590" y="322" width="200" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="s1_add_btn" value="Нажимает «Добавить штатив»" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="590" y="394" width="200" height="36" as="geometry" />
+    </mxCell>
+
+    <mxCell id="e_s0a_s1" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="s0_action" target="s1_box" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_s1_sa" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="s1_box" target="s1_stand_action" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_sa_btn" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="s1_stand_action" target="s1_add_btn" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- ==================== РЕЖИМ ВВОДА: переключатель ==================== -->
+    <mxCell id="mode_label" value="Выбор режима ввода кодов" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontStyle=1;fontSize=12;fontColor=#0F172A;" vertex="1" parent="1">
+      <mxGeometry x="540" y="464" width="300" height="24" as="geometry" />
+    </mxCell>
+    <mxCell id="mode_toggle" value="[только ШК] · [только ЛВЛ] · [оба]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0F766E;fontColor=#0F172A;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="540" y="498" width="300" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="mode_note" value="Переключатель сохраняет режим&#xa;на время сессии (или в localStorage)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=10;fontColor=#475569;" vertex="1" parent="1">
+      <mxGeometry x="850" y="498" width="200" height="40" as="geometry" />
+    </mxCell>
+
+    <mxCell id="e_btn_mode" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="s1_add_btn" target="mode_toggle" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- Ветка: только ШК -->
+    <mxCell id="branch_sk" value="Режим: только ШК" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="260" y="588" width="160" height="36" as="geometry" />
+    </mxCell>
+    <mxCell id="branch_sk_field" value="Одно поле ввода (моноширинное):&#xa;[Введите или отсканируйте…]&#xa;→ Enter / «В список»&#xa;ШК может повторяться → предупреждение" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="230" y="654" width="220" height="64" as="geometry" />
+    </mxCell>
+    <mxCell id="e_mode_sk" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="mode_toggle" target="branch_sk" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="690" y="563" />
+          <mxPoint x="340" y="563" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_sk_field" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="branch_sk" target="branch_sk_field" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- Ветка: только ЛВЛ -->
+    <mxCell id="branch_lvl" value="Режим: только ЛВЛ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="540" y="588" width="160" height="36" as="geometry" />
+    </mxCell>
+    <mxCell id="branch_lvl_field" value="Одно поле ввода (моноширинное):&#xa;[Отсканируйте ЛВЛ…]&#xa;→ создаёт аликвоту с lvl заполненным&#xa;и aliquot_number = null&#xa;Дубль ЛВЛ → жёсткая ошибка (глоб. уникален)&#xa;Badge в очереди: «ШК не задан»" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="510" y="654" width="230" height="84" as="geometry" />
+    </mxCell>
+    <mxCell id="e_mode_lvl" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="mode_toggle" target="branch_lvl" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="690" y="563" />
+          <mxPoint x="620" y="563" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_lvl_field" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="branch_lvl" target="branch_lvl_field" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- Ветка: оба -->
+    <mxCell id="branch_both" value="Режим: оба (ШК + ЛВЛ)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="840" y="588" width="200" height="36" as="geometry" />
+    </mxCell>
+    <mxCell id="branch_both_fields" value="Два поля рядом (оба моноширинные):&#xa;[Сканируйте ШК…]  [Отсканируйте ЛВЛ…]&#xa;скан ШК → фокус на ЛВЛ&#xa;скан ЛВЛ → Enter → пара в очередь&#xa;ЛВЛ можно пропустить (оставить пустым)&#xa;Дубль ЛВЛ → жёсткая ошибка&#xa;Дубль ШК (без ЛВЛ) → предупреждение" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="810" y="654" width="260" height="94" as="geometry" />
+    </mxCell>
+    <mxCell id="e_mode_both" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="mode_toggle" target="branch_both" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="690" y="563" />
+          <mxPoint x="940" y="563" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_both_fields" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="branch_both" target="branch_both_fields" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- ==================== СЛИЯНИЕ: пик обработан ==================== -->
+    <mxCell id="queue_merge" value="Пик обработан: код(ы) одной пробирки получены&#xa;(ШК и/или ЛВЛ за один заход)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#0F172A;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="570" y="840" width="270" height="52" as="geometry" />
+    </mxCell>
+
+    <!-- АВТО-РАСКЛАДКА: следующая свободная ячейка -->
+    <mxCell id="auto_place" value="АВТО: аликвота → следующая свободная ячейка&#xa;(A1 → A2 → … → B1 → B2 …)&#xa;Позиция присваивается немедленно" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16A34A;fontColor=#15803d;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="370" y="906" width="270" height="52" as="geometry" />
+    </mxCell>
+
+    <!-- РУЧНАЯ ПЕРЕСТАНОВКА: drag-and-drop -->
+    <mxCell id="manual_drag" value="РУЧНАЯ: drag-and-drop queued-ячейки&#xa;в любую другую свободную ячейку&#xa;(только queued → queued / empty; filled — нельзя)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#f59e0b;fontColor=#92400e;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="780" y="906" width="270" height="52" as="geometry" />
+    </mxCell>
+
+    <mxCell id="e_qm_auto" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="queue_merge" target="auto_place" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="705" y="892" />
+          <mxPoint x="505" y="892" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_qm_manual" value="опционально" style="edgeStyle=orthogonalEdgeStyle;fontSize=10;fontColor=#475569;" edge="1" source="auto_place" target="manual_drag" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="e_sk_merge" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="branch_sk_field" target="queue_merge" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="340" y="816" />
+          <mxPoint x="705" y="816" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_lvl_merge" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="branch_lvl_field" target="queue_merge" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="625" y="816" />
+          <mxPoint x="705" y="816" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_both_merge" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="branch_both_fields" target="queue_merge" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="940" y="816" />
+          <mxPoint x="705" y="816" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- ==================== S2/S3: LIVE ПРЕВЬЮ ==================== -->
+    <mxCell id="live_preview" value="LIVE ПРЕВЬЮ: матрица — главное превью&#xa;Аликвота встаёт в ячейку НЕМЕДЛЕННО после пика&#xa;Последняя вставленная — ярче (акцент)&#xa;Queued-ячейки: cursor grab, drag разрешён&#xa;Матрица rows×cols — из справочника штатива" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16A34A;fontColor=#15803d;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="570" y="980" width="270" height="72" as="geometry" />
+    </mxCell>
+    <mxCell id="s2_s3_box" value="S2/S3 — Сканирование активно" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F766E;strokeColor=#0B5F59;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="570" y="1086" width="270" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="s2_s3_hint" value="Левая: сканер активен; ниже контейнер&#xa;«Партия → STAND-NNN» — вспомогательный&#xa;список очереди + реквизиты (mass-assign)&#xa;Правая: матрица = ГЛАВНОЕ ПРЕВЬЮ&#xa;Action bar: «Зафиксировать расположение» (primary)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=10;fontColor=#475569;" vertex="1" parent="1">
+      <mxGeometry x="850" y="1086" width="280" height="80" as="geometry" />
+    </mxCell>
+
+    <mxCell id="e_auto_preview" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="auto_place" target="live_preview" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="505" y="966" />
+          <mxPoint x="705" y="966" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_drag_preview" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="manual_drag" target="live_preview" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="915" y="966" />
+          <mxPoint x="705" y="966" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_preview_s23" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="live_preview" target="s2_s3_box" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- Продолжение сканирования -->
+    <mxCell id="more_scan" value="Лаборант продолжает&#xa;сканировать коды" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="310" y="1096" width="180" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="e_s23_more" value="ещё не готово" style="edgeStyle=orthogonalEdgeStyle;fontSize=10;fontColor=#475569;" edge="1" source="s2_s3_box" target="more_scan" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_more_queue" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="more_scan" target="queue_merge" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="400" y="862" />
+          <mxPoint x="570" y="862" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- ==================== ПЕРЕКЛЮЧЕНИЕ ШТАТИВА ==================== -->
+    <mxCell id="switch_stand" value="Клик по карточке штатива&#xa;→ смена активного штатива&#xa;Контейнер «Партия» переключается:&#xa;заголовок меняется на STAND-NNN" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="890" y="1154" width="220" height="64" as="geometry" />
+    </mxCell>
+    <mxCell id="e_s23_switch" value="переключить&#xa;штатив" style="edgeStyle=orthogonalEdgeStyle;fontSize=10;fontColor=#475569;" edge="1" source="s2_s3_box" target="switch_stand" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_switch_back" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="switch_stand" target="s2_s3_box" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1110" y="1106" />
+          <mxPoint x="840" y="1106" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- ==================== ЗАФИКСИРОВАТЬ РАСПОЛОЖЕНИЕ ==================== -->
+    <mxCell id="confirm_btn" value="«Зафиксировать расположение»&#xa;(action bar, primary CTA)&#xa;Смысл: зафиксировать то, что уже видно —&#xa;не переупаковывать очередь, а перевести&#xa;queued-ячейки в confirmed" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F766E;strokeColor=#0B5F59;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="570" y="1170" width="270" height="64" as="geometry" />
+    </mxCell>
+    <mxCell id="e_s23_confirm" value="готово" style="edgeStyle=orthogonalEdgeStyle;fontSize=10;fontColor=#475569;" edge="1" source="s2_s3_box" target="confirm_btn" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- Переполнение штатива? -->
+    <mxCell id="overflow_dec" value="Штатив переполнен?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0F766E;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="580" y="1270" width="250" height="60" as="geometry" />
+    </mxCell>
+    <mxCell id="overflow_yes" value="Авто-перенос остатка&#xa;в новый штатив STAND-NNN&#xa;Тост: «Создан STAND-002»" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="850" y="1278" width="200" height="52" as="geometry" />
+    </mxCell>
+    <mxCell id="e_confirm_over" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="confirm_btn" target="overflow_dec" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_over_yes" value="да" style="edgeStyle=orthogonalEdgeStyle;fontSize=10;" edge="1" source="overflow_dec" target="overflow_yes" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- queued → confirmed на матрице -->
+    <mxCell id="matrix_confirmed" value="Ячейки матрицы:&#xa;queued (светло-зел.) → filled (тёмно-зел.)&#xa;Позиции НЕ меняются — лаборант видел это&#xa;Список в контейнере «Партия» очищается" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16A34A;fontColor=#15803d;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="570" y="1370" width="270" height="56" as="geometry" />
+    </mxCell>
+    <mxCell id="e_over_no" value="нет" style="edgeStyle=orthogonalEdgeStyle;fontSize=10;" edge="1" source="overflow_dec" target="matrix_confirmed" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_over_yes_conf" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="overflow_yes" target="matrix_confirmed" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="950" y="1350" />
+          <mxPoint x="705" y="1350" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- ==================== РЕКВИЗИТЫ ПАРТИИ ==================== -->
+    <mxCell id="batch_meta" value="Реквизиты партии — часть контейнера «Партия»&#xa;Локация [селект] · Полка · Рэк&#xa;Биоматериал [селект] · Температура&#xa;mass-assign: применяются к аликвотам&#xa;активного штатива (не всем штативам)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="300" y="1370" width="240" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="batch_note" value="Заполнять можно параллельно&#xa;со сканированием (не блокирует).&#xa;При смене активного штатива&#xa;реквизиты сбрасываются / переключаются." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=10;fontColor=#475569;" vertex="1" parent="1">
+      <mxGeometry x="200" y="1462" width="220" height="56" as="geometry" />
+    </mxCell>
+
+    <!-- ==================== СОХРАНЕНИЕ ==================== -->
+    <mxCell id="save_dec" value="canSave()?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0F766E;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="590" y="1468" width="200" height="56" as="geometry" />
+    </mxCell>
+    <mxCell id="e_conf_save" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="matrix_confirmed" target="save_dec" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_batch_save" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="batch_meta" target="save_dec" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="420" y="1502" />
+          <mxPoint x="590" y="1502" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <mxCell id="save_no" value="Action bar disabled&#xa;Подсказка о незаполненном" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#94A3B8;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="820" y="1474" width="180" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="e_save_no" value="нет" style="edgeStyle=orthogonalEdgeStyle;fontSize=10;" edge="1" source="save_dec" target="save_no" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="s5_box" value="S5 — Сохранение" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F766E;strokeColor=#0B5F59;fontColor=#ffffff;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="570" y="1566" width="270" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="s5_hint" value="Канвас и сканер заблокированы&#xa;Action bar: spinner + «Сохранение…»" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=10;fontColor=#475569;" vertex="1" parent="1">
+      <mxGeometry x="850" y="1566" width="200" height="40" as="geometry" />
+    </mxCell>
+    <mxCell id="e_save_yes" value="да" style="edgeStyle=orthogonalEdgeStyle;fontSize=10;" edge="1" source="save_dec" target="s5_box" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- Результат сохранения -->
+    <mxCell id="save_result" value="Успех / ошибка?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0F766E;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="590" y="1644" width="230" height="56" as="geometry" />
+    </mxCell>
+    <mxCell id="e_s5_result" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="s5_box" target="save_result" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="save_success" value="Toast «Партия сохранена»&#xa;Фокус → поле сканера&#xa;Начать новую партию" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#16A34A;fontColor=#15803d;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="570" y="1742" width="270" height="52" as="geometry" />
+    </mxCell>
+    <mxCell id="save_error" value="Toast «Не удалось сохранить»&#xa;Данные НЕ теряются&#xa;Action bar снова активен" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="850" y="1644" width="200" height="52" as="geometry" />
+    </mxCell>
+    <mxCell id="e_result_ok" value="успех" style="edgeStyle=orthogonalEdgeStyle;fontSize=10;" edge="1" source="save_result" target="save_success" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_result_err" value="ошибка" style="edgeStyle=orthogonalEdgeStyle;fontSize=10;" edge="1" source="save_result" target="save_error" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <!-- Новая партия → S1 -->
+    <mxCell id="new_batch" value="Новая партия&#xa;(проект сохраняется, штативы сбрасываются)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#D8E3EA;fontColor=#0F172A;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="570" y="1830" width="270" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="e_ok_new" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="save_success" target="new_batch" parent="1">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="e_new_s1" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="new_batch" target="s1_box" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="1130" y="1862" />
+          <mxPoint x="1130" y="270" />
+          <mxPoint x="790" y="270" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+    <!-- ==================== БЛОК: ПЕРСПЕКТИВА ==================== -->
+    <mxCell id="future_title" value="НА ПЕРСПЕКТИВУ — вне текущего scope" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontStyle=1;fontSize=12;fontColor=#94A3B8;" vertex="1" parent="1">
+      <mxGeometry x="1160" y="588" width="320" height="24" as="geometry" />
+    </mxCell>
+    <mxCell id="future_hover" value="Hover на ячейку штатива:&#xa;всплывающий тултип с биоматериалом&#xa;и номерами аликвоты" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;fontColor=#94A3B8;fontSize=11;dashed=1;" vertex="1" parent="1">
+      <mxGeometry x="1160" y="622" width="280" height="56" as="geometry" />
+    </mxCell>
+    <mxCell id="future_reserve" value="UI-действие «Зарезервировать ячейку»&#xa;(запись aliquot_number = «000»)&#xa;Ячейки: empty / filled / queued / reserved" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;fontColor=#94A3B8;fontSize=11;dashed=1;" vertex="1" parent="1">
+      <mxGeometry x="1160" y="694" width="280" height="56" as="geometry" />
+    </mxCell>
+    <mxCell id="future_barcode_printer" value="Интеграция штрих-кодировщика:&#xa;«Печать ШК» в header" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;fontColor=#94A3B8;fontSize=11;dashed=1;" vertex="1" parent="1">
+      <mxGeometry x="1160" y="766" width="280" height="48" as="geometry" />
+    </mxCell>
+    <mxCell id="future_stands_api" value="Справочник штативов (stands.ts API)&#xa;+ селект вместо ручного ввода ШК" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;fontColor=#94A3B8;fontSize=11;dashed=1;" vertex="1" parent="1">
+      <mxGeometry x="1160" y="830" width="280" height="48" as="geometry" />
+    </mxCell>
+
+    <!-- ==================== ОЧИСТИТЬ ВСЁ ==================== -->
+    <mxCell id="clear_all" value="«Очистить всё»&#xa;→ модалка подтверждения&#xa;(деструктивное)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=11;" vertex="1" parent="1">
+      <mxGeometry x="310" y="1566" width="200" height="56" as="geometry" />
+    </mxCell>
+    <mxCell id="e_s23_clear" value="деструктив" style="edgeStyle=orthogonalEdgeStyle;fontSize=10;fontColor=#DC2626;" edge="1" source="s2_s3_box" target="clear_all" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="570" y="1106" />
+          <mxPoint x="410" y="1106" />
+          <mxPoint x="410" y="1584" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="e_clear_s1" style="edgeStyle=orthogonalEdgeStyle;" edge="1" source="clear_all" target="s1_box" parent="1">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="200" y="1594" />
+          <mxPoint x="200" y="270" />
+          <mxPoint x="590" y="270" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+
+  </root>
+</mxGraphModel>

@@ -1,0 +1,243 @@
+---
+# Используем Node.js образ по умолчанию для всех jobs
+image: node:20
+
+# default:
+#   tags:
+#     - frontend
+
+cache:
+  key:
+    files:
+      - pnpm-lock.yaml
+  paths:
+    - .pnpm-store
+
+stages:
+  - check
+  - build
+  - release
+  - deploy
+
+.npmrc_script: &npmrc_script
+  - |
+    {
+      echo "@wabala:registry=https://${CI_SERVER_HOST}/api/v4/projects/${CI_PROJECT_ID}/packages/npm/"
+      echo "//${CI_SERVER_HOST}/api/v4/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}"
+    } >> .npmrc
+  - echo "Created the following .npmrc:"; cat .npmrc
+
+.git_script: &git_script
+  - git remote set-url origin https://${CI_REPOSITORY_USER}:${CI_REPOSITORY_TOKEN}@${CI_SERVER_HOST}:${CI_SERVER_PORT}/${CI_PROJECT_PATH}.git
+  - git config --global user.name "crdev"
+  - git config --global user.email "crdev@genlab.llc"
+  - git config push.pushOption "ci.skip"
+
+.pnpm_before_script: &pnpm_before_script
+  before_script:
+    - pnpm config set store-dir .pnpm-store
+    - *npmrc_script
+
+.docker_before_script: &docker_before_script
+  services:
+    - name: docker:dind
+  variables:
+    CI_REGISTRY_IMAGE: ${CI_REGISTRY}/${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}
+  before_script:
+    - echo "$CI_JOB_TOKEN" | docker login -u gitlab-ci-token --password-stdin "$CI_REGISTRY"
+    - *npmrc_script
+
+.docker_git_before_script: &docker_git_before_script
+  services:
+    - name: docker:dind
+  variables:
+    CI_REGISTRY_IMAGE: ${CI_REGISTRY}/${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}
+    GIT_STRATEGY: clone
+  before_script:
+    - echo "$CI_JOB_TOKEN" | docker login -u gitlab-ci-token --password-stdin ${CI_REGISTRY}
+    - *npmrc_script
+    - *git_script
+
+lint:app:
+  stage: check
+  before_script:
+    - corepack enable && corepack prepare pnpm@9.0.0 --activate
+    - pnpm config set store-dir .pnpm-store
+    - *npmrc_script
+  script:
+    - pnpm install
+    - pnpm run lint
+  rules:
+    - when: always
+
+test:unit:
+  stage: check
+  before_script:
+    - corepack enable && corepack prepare pnpm@9.0.0 --activate
+    - pnpm config set store-dir .pnpm-store
+    - *npmrc_script
+  script:
+    - pnpm install
+    - pnpm run test:unit
+  artifacts:
+    paths:
+      - ./__reports__/unit-test-report
+    expire_in: 1 week
+  rules:
+    - when: always
+
+build:app:
+  stage: build
+  image: docker:24-dind
+  services:
+    - docker:24-dind
+  before_script:
+    # Install Node.js to get package version
+    - apk add --no-cache nodejs npm
+    # Docker login using CI_JOB_TOKEN
+    - echo "$CI_JOB_TOKEN" | docker login -u gitlab-ci-token --password-stdin "$CI_REGISTRY"
+    - *npmrc_script
+  script:
+    # APP_VERSION is taken from package.json file and got "0.0.0-dev" value
+    - export APP_VERSION=$(npm pkg get version | tr -d '"')
+
+    # here we define uniq tags for the container
+    - export DOCKER_TAG_LATEST=latest # "latest"
+    - export DOCKER_TAG_VERSION=${APP_VERSION} # "0.0.0-dev" is taken from package.json file and got "0.0.0-dev" value
+    - export DOCKER_TAG_VERSION_WITH_SHA=${DOCKER_TAG_VERSION}-${CI_COMMIT_SHORT_SHA} # ":0.0.0-dev-001f8a79"
+    # next we are build our app inside a docker container and tag it with a tags
+
+    - DOCKER_BUILDKIT=1 docker build . --force-rm --tag ${CI_REGISTRY_IMAGE}:${DOCKER_TAG_LATEST} --tag ${CI_REGISTRY_IMAGE}:${DOCKER_TAG_VERSION} --tag ${CI_REGISTRY_IMAGE}:${DOCKER_TAG_VERSION_WITH_SHA}
+
+    - docker push ${CI_REGISTRY_IMAGE}:${DOCKER_TAG_LATEST}
+    - docker push ${CI_REGISTRY_IMAGE}:${DOCKER_TAG_VERSION}
+    - docker push ${CI_REGISTRY_IMAGE}:${DOCKER_TAG_VERSION_WITH_SHA}
+
+    - echo "FRONTEND_IMAGE_TAG=${DOCKER_TAG_VERSION_WITH_SHA}" > deploy.env
+  artifacts:
+    reports:
+      dotenv: deploy.env
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      when: always
+      allow_failure: false
+    - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true # this is needed to avoid pipelines to wait for this job to run manually because in most cases it will not be run
+
+
+# Закомментировано - раскомментируй если нужны автоматические релизы
+# release-docker:patch:
+#   stage: release
+#   needs:
+#     - job: build:app
+#       artifacts: true
+#   <<: *docker_git_before_script
+#   before_script:
+#     - apk add --no-cache nodejs npm
+#     - npm install -g pnpm@10.16.1
+#     - *npmrc_script
+#     - *git_script
+#   script:
+#     - git checkout $CI_COMMIT_BRANCH
+#     - docker pull ${CI_REGISTRY_IMAGE}:${FRONTEND_IMAGE_TAG}
+#     - pnpm version --patch
+#     - git push --tag
+#     - export RELEASE_APP_VERSION=$(npm pkg get version | tr -d '"')
+#     - docker tag ${CI_REGISTRY_IMAGE}:${FRONTEND_IMAGE_TAG} ${CI_REGISTRY_IMAGE}:latest
+#     - docker tag ${CI_REGISTRY_IMAGE}:${FRONTEND_IMAGE_TAG} ${CI_REGISTRY_IMAGE}:${RELEASE_APP_VERSION}
+#     - docker push ${CI_REGISTRY_IMAGE}:latest
+#     - docker push ${CI_REGISTRY_IMAGE}:${RELEASE_APP_VERSION}
+#     - pnpm version --patch --no-git-tag-version
+#     - export NEXT_APP_VERSION=$(npm pkg get version | tr -d '"')-dev
+#     - pnpm version --new-version ${NEXT_APP_VERSION} --no-git-tag-version
+#     - git commit -a -m "start next development iteration ${NEXT_APP_VERSION}"
+#     - git push
+#   rules:
+#     - if: $CI_COMMIT_REF_NAME =~ /^release-.*$/
+#       when: manual
+
+# Deploy to production server via SSH
+deploy:production:
+  stage: deploy
+  image: alpine:latest
+  resource_group: "deploy"
+  needs:
+    - job: build:app
+      artifacts: true
+  before_script:
+    # Install dependencies
+    - apk add --no-cache openssh-client docker-compose curl
+    # Setup SSH
+    - eval $(ssh-agent -s)
+    # Decode base64-encoded SSH key and add to ssh-agent
+    - echo "$SSH_PRIVATE_KEY" | base64 -d | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -p $DEPLOY_PORT -H $DEPLOY_HOST >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    # Generate .env.production from GitLab CI/CD variables
+    - |
+      cat > deploy/.env.production <<EOF
+      # Container settings
+      CONTAINER_NAME=lab-frontend
+      RESTART_POLICY=unless-stopped
+
+      # Node environment
+      NODE_ENV=production
+
+      # Frontend port
+      FRONTEND_PORT=3000
+
+      # API URL (backend) — relative path, proxied by nginx /api/ → biobank-api:3001.
+      # Must be relative so the browser inherits the page scheme (https) and avoids mixed content.
+      NEXT_PUBLIC_API_URL=/api
+
+      # GitLab Registry
+      CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}
+      FRONTEND_IMAGE_TAG=${FRONTEND_IMAGE_TAG}
+      EOF
+
+    # Verify .env.production was created
+    - echo "Generated .env.production:"
+    - cat deploy/.env.production
+
+    # Create project directory on server
+    - ssh -p $DEPLOY_PORT $DEPLOY_USER@$DEPLOY_HOST "mkdir -p ~/www/lab-frontend"
+
+    # Copy deployment files to server
+    - scp -P $DEPLOY_PORT docker-compose.prod.yml $DEPLOY_USER@$DEPLOY_HOST:~/www/lab-frontend/docker-compose.yml
+    - scp -P $DEPLOY_PORT deploy/deploy.sh $DEPLOY_USER@$DEPLOY_HOST:~/www/lab-frontend/
+    - scp -P $DEPLOY_PORT deploy/.env.production $DEPLOY_USER@$DEPLOY_HOST:~/www/lab-frontend/
+    - scp -P $DEPLOY_PORT nginx/lab-frontend-server.conf $DEPLOY_USER@$DEPLOY_HOST:~/www/lab-frontend/
+
+    # Execute deployment on server
+    - |
+      ssh -p $DEPLOY_PORT $DEPLOY_USER@$DEPLOY_HOST "
+        cd ~/www/lab-frontend
+        export CI_REGISTRY_IMAGE='$CI_REGISTRY_IMAGE'
+        export CI_REGISTRY_USER='$CI_DEPLOY_USER'
+        export CI_REGISTRY_PASSWORD='$CI_DEPLOY_PASSWORD'
+        export CI_REGISTRY='$CI_REGISTRY'
+        chmod +x deploy.sh
+        ./deploy.sh '${FRONTEND_IMAGE_TAG}'
+      "
+  environment:
+    name: production
+    url: http://$DEPLOY_HOST
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+      when: manual
+
+# deploy:s3:
+#   stage: deploy
+#   script:
+#     - |
+#       npx wrangler whoami
+#       for file in $(find ./public -type f); do
+#         relative_path=${file#./public/}
+#         npx wrangler r2 object put wblstatic/wabala-bot/$relative_path -f $file --remote
+#       done
+#   rules:
+#     - when: manual

@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>Sample Add — UX Preview (v2)</title>
+<style>
+  /* —— Linear light — palette aligned with /DESIGN.md (#5e6ad2 accent),
+        в light-варианте для лабораторного UI (тёмная тема для лабы вредна). */
+  :root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --border: #e6e6e8;
+    --border-strong: #d4d4d8;
+    --text: #18181b;
+    --text-muted: #71717a;
+    --text-faint: #a1a1aa;
+    --accent: #5e6ad2;          /* Linear lavender-blue */
+    --accent-hover: #4e58c9;
+    --accent-soft: #eef0fb;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --warning-soft: #fef3c7;
+    --danger: #ef4444;
+    --filled: #5e6ad2;
+    --empty-bg: #f4f4f5;
+    --reserved-bg: #e4e4e7;
+    --reserved-stripe: #c4c4c8;
+    --radius: 6px;
+    --radius-sm: 4px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.04);
+    --shadow-md: 0 2px 8px rgba(0,0,0,.06);
+    --font: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Text", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page-wrap { max-width: 1500px; margin: 0 auto; padding: 24px; }
+  .page-title { font-size: 20px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .page-sub { color: var(--text-muted); margin: 0 0 12px; font-size: 13px; }
+  .changelog {
+    background: var(--accent-soft); border: 1px solid #d1d5f4;
+    border-radius: var(--radius); padding: 12px 16px; margin-bottom: 24px;
+    font-size: 12px; color: var(--text);
+  }
+  .changelog strong { color: var(--accent); }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 32px; font-size: 12px; color: var(--text-muted); }
+  .legend-dot { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align: middle; }
+  .legend-dot.reserved {
+    background: var(--reserved-bg);
+    background-image: repeating-linear-gradient(45deg, transparent 0 2px, var(--reserved-stripe) 2px 3px);
+  }
+
+  .state-block { margin-bottom: 56px; }
+  .state-header { display:flex; align-items:baseline; gap:12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .state-tag {
+    font-family: var(--mono); font-size: 11px; padding: 2px 8px;
+    background: var(--accent-soft); color: var(--accent); border-radius: 999px; font-weight: 500;
+  }
+  .state-title { font-size: 15px; font-weight: 600; margin:0; }
+  .state-note { color: var(--text-muted); font-size: 12px; }
+
+  .app {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+
+  .app-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    gap: 16px;
+  }
+  .crumb { display:flex; align-items:center; gap:12px; font-size: 13px; flex-wrap: wrap; }
+  .crumb-title { font-weight: 600; }
+  .crumb-sep { color: var(--text-faint); }
+  .crumb-item { color: var(--text-muted); display: inline-flex; align-items: center; gap:6px; }
+  .crumb-item.active { color: var(--text); font-weight: 500; }
+  .crumb-item .dot { width:6px; height:6px; border-radius:50%; background: var(--text-faint); }
+  .crumb-item.active .dot { background: var(--accent); }
+  .crumb-item.done .dot { background: var(--success); }
+
+  .header-meta { display:flex; gap:8px; align-items: center; flex-wrap: wrap; }
+  .pill {
+    font-family: var(--mono); font-size: 11px; padding: 3px 8px;
+    border: 1px solid var(--border-strong); border-radius: 999px;
+    color: var(--text-muted); background: var(--surface);
+  }
+  .pill.primary { background: var(--accent); color: white; border-color: var(--accent); }
+  .pill.muted { color: var(--text-faint); }
+  .pill.todo {
+    background: #fef3c7; border-color: #fbbf24; color: #92400e;
+    font-style: italic; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+
+  .app-main {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    min-height: 560px;
+  }
+  .pane-left {
+    border-right: 1px solid var(--border);
+    padding: 20px;
+    display: flex; flex-direction: column; gap: 24px;
+    background: #fbfbfc;
+  }
+  .pane-right {
+    padding: 20px;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+
+  .section { display:flex; flex-direction: column; gap: 8px; }
+  .section.dimmed { opacity: 0.4; pointer-events: none; }
+  .section-title {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-muted); font-weight: 600; margin: 0;
+  }
+  .section-hint { font-size: 12px; color: var(--text-faint); margin: -2px 0 4px; }
+
+  .input, .select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    background: white;
+    color: var(--text);
+    font-family: inherit;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='none' stroke='%2371717a' stroke-width='1.4' d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 26px;
+  }
+  .input:focus, .select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .input.mono { font-family: var(--mono); }
+  .field { display:flex; flex-direction: column; gap: 4px; }
+  .label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .badge-dict {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 10px; color: var(--accent); background: var(--accent-soft);
+    padding: 1px 5px; border-radius: 3px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 7px 12px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500; font-family: inherit;
+    border: 1px solid var(--border-strong); background: white; color: var(--text);
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--bg); }
+  .btn.primary { background: var(--accent); color: white; border-color: var(--accent); }
+  .btn.primary:hover { background: var(--accent-hover); }
+  .btn.primary:disabled { background: var(--accent-soft); color: var(--accent); cursor: not-allowed; }
+  .btn.ghost { border-color: transparent; background: transparent; color: var(--text-muted); }
+  .btn.ghost:hover { background: var(--bg); color: var(--text); }
+  .btn.danger { color: var(--danger); }
+  .btn.danger:hover { background: #fef2f2; }
+  .btn.sm { padding: 4px 8px; font-size: 12px; }
+  .btn.icon { padding: 6px 8px; }
+
+  .queue { display:flex; flex-direction: column; gap: 4px; }
+  .queue-item {
+    display:flex; align-items: center; justify-content: space-between;
+    padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    font-family: var(--mono); font-size: 12px;
+    background: white;
+  }
+  .queue-item .remove { color: var(--text-faint); cursor: pointer; padding: 0 4px; }
+  .queue-item .remove:hover { color: var(--danger); }
+  .queue-confirm { margin-top: 6px; }
+
+  .canvas { display:flex; flex-direction: column; gap: 12px; }
+  .canvas-header {
+    display:flex; align-items: center; justify-content: space-between;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .canvas-header h3 { margin: 0; font-size: 13px; font-weight: 600; }
+  .canvas-ribbon {
+    display:flex; align-items: center; gap: 12px;
+    padding: 8px 12px;
+    background: var(--warning-soft); border: 1px solid #fde68a;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+  }
+  .canvas-ribbon-icon { color: var(--warning); font-weight: bold; }
+
+  .stand-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .stand {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px; background: white; cursor: pointer;
+    transition: border-color .12s;
+  }
+  .stand:hover { border-color: var(--border-strong); }
+  .stand.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: #fcfcff; }
+  .stand-head { display:flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+  .stand-name { font-family: var(--mono); font-size: 12px; font-weight: 600; }
+  .stand-size {
+    font-family: var(--mono); font-size: 10px; color: var(--text-muted);
+    background: var(--bg); padding: 1px 5px; border-radius: 3px;
+  }
+  .stand-meta { font-size: 11px; color: var(--text-muted); }
+  .stand-active-mark { color: var(--accent); font-size: 11px; font-weight: 600; }
+
+  .matrix {
+    display: grid;
+    gap: 2px;
+  }
+  .matrix.cols-9 { grid-template-columns: repeat(9, 1fr); }
+  .matrix.cols-8 { grid-template-columns: repeat(8, 1fr); }
+  .matrix.cols-12 { grid-template-columns: repeat(12, 1fr); }
+  .cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 2px;
+    background: var(--empty-bg);
+    font-size: 8px; color: var(--text-faint);
+    display:flex; align-items: center; justify-content: center;
+  }
+  .cell.filled { background: var(--filled); }
+  .cell.queued { background: var(--accent-soft); border: 1px solid var(--accent); }
+  .cell.reserved {
+    background: var(--reserved-bg);
+    background-image: repeating-linear-gradient(45deg, transparent 0 3px, var(--reserved-stripe) 3px 4px);
+  }
+
+  .add-stand-card {
+    display:flex; align-items: center; justify-content: center;
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--radius);
+    padding: 24px;
+    color: var(--text-muted);
+    background: transparent;
+    font-size: 13px;
+    cursor: pointer;
+    min-height: 140px;
+  }
+  .add-stand-card:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .add-stand-card.primary {
+    border-style: solid; border-color: var(--accent);
+    background: var(--accent-soft); color: var(--accent); font-weight: 500;
+  }
+
+  .table-wrap { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th {
+    text-align: left; padding: 8px 12px; background: #f9f9fb;
+    font-weight: 500; color: var(--text-muted); text-transform: uppercase;
+    font-size: 10px; letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 8px 12px; border-bottom: 1px solid var(--border);
+    font-family: var(--mono); font-size: 12px;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafafb; }
+  .td-actions { text-align: right; }
+  .td-faint { color: var(--text-faint); }
+
+  .action-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .action-bar-status { font-size: 12px; color: var(--text-muted); }
+  .action-bar-status strong { color: var(--text); font-weight: 600; }
+  .action-bar-buttons { display:flex; gap: 8px; }
+
+  /* Tooltip-like footnote */
+  .footnote {
+    margin-top: 12px; padding: 10px 12px;
+    background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius-sm);
+    font-size: 11px; color: #78350f;
+  }
+  .footnote strong { color: #92400e; }
+
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <h1 class="page-title">Sample Add — UX Preview <span style="color:var(--text-muted); font-weight: 400; font-size: 14px;">v2</span></h1>
+  <p class="page-sub">Прогрессивное раскрытие, single-view, визуальный язык — Linear-light (палитра из <code>DESIGN.md</code>). Mockup для согласования, не финальная вёрстка.</p>
+
+  <div class="changelog">
+    <strong>Изменения в v2 (после доменных уточнений):</strong>
+    Локация и биоматериал — селекты справочников (бейдж «справочник») вместо инпутов · Размер матрицы динамический (9×9 как default, 6×8 показан как альтернатива) · Добавлено состояние ячейки <em>«зарезервировано»</em> (вместо штрих-кода «000»; в FLOW отмечено как следующий этап) · В HEADER зарезервировано место для штрих-кодировщика (TODO-плейсхолдер) · Селект штатива из справочника — TODO.
+  </div>
+
+  <div class="legend">
+    <span><span class="legend-dot" style="background: var(--accent)"></span>Активный шаг</span>
+    <span><span class="legend-dot" style="background: var(--success)"></span>Сделано</span>
+    <span><span class="legend-dot" style="background: var(--text-faint)"></span>Ждёт</span>
+    <span><span class="legend-dot" style="background: var(--filled)"></span>Аликвота размещена</span>
+    <span><span class="legend-dot" style="background: var(--accent-soft); border: 1px solid var(--accent)"></span>В очереди</span>
+    <span><span class="legend-dot reserved"></span>Зарезервировано (пусто)</span>
+    <span><span class="legend-dot" style="background: var(--empty-bg); border: 1px solid var(--border-strong)"></span>Пустая ячейка</span>
+  </div>
+
+  <!-- ====================================================== -->
+  <!-- STATE S0_NoProject -->
+  <!-- ====================================================== -->
+  <section class="state-block">
+    <div class="state-header">
+      <span class="state-tag">S0 · NoProject</span>
+      <h2 class="state-title">Начало — проект не выбран</h2>
+      <span class="state-note">Виден только выбор проекта. Остальные блоки приглушены и не интерактивны.</span>
+    </div>
+
+    <div class="app">
+      <header class="app-header">
+        <div class="crumb">
+          <span class="crumb-title">Добавить образцы</span>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-item active"><span class="dot"></span>Проект</span>
+          <span class="crumb-item"><span class="dot"></span>Штатив</span>
+          <span class="crumb-item"><span class="dot"></span>Сканер</span>
+          <span class="crumb-item"><span class="dot"></span>Сохранение</span>
+        </div>
+        <div class="header-meta">
+          <span class="pill muted">проект не выбран</span>
+          <span class="pill todo">штрих-код · позже</span>
+        </div>
+      </header>
+
+      <div class="app-main">
+        <aside class="pane-left">
+          <div class="section">
+            <h3 class="section-title">Проект <span class="badge-dict">справочник</span></h3>
+            <p class="section-hint">Выберите проект, к которому относятся образцы.</p>
+            <select class="select">
+              <option>— выберите проект —</option>
+              <option>CN0</option>
+              <option>CRDEV-60</option>
+              <option>+ Создать новый проект</option>
+            </select>
+          </div>
+
+          <div class="section dimmed">
+            <h3 class="section-title">Сканер ШК</h3>
+            <input class="input mono" placeholder="Будет доступен после выбора проекта" />
+          </div>
+
+          <div class="section dimmed">
+            <h3 class="section-title">Реквизиты партии</h3>
+            <div class="field-row">
+              <div class="field">
+                <span class="label">Локация <span class="badge-dict">справочник</span></span>
+                <select class="select"><option>—</option></select>
+              </div>
+              <div class="field">
+                <span class="label">Биоматериал <span class="badge-dict">справочник</span></span>
+                <select class="select"><option>—</option></select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field"><span class="label">Полка</span><input class="input" /></div>
+              <div class="field"><span class="label">Рэк</span><input class="input" /></div>
+            </div>
+          </div>
+        </aside>
+
+        <main class="pane-right">
+          <div class="canvas">
+            <div class="canvas-header"><h3>Штативы</h3></div>
+            <div class="add-stand-card" style="opacity:.5">Сначала выберите проект</div>
+          </div>
+        </main>
+      </div>
+
+      <footer class="action-bar">
+        <div class="action-bar-status">Готово к сохранению: <strong>0</strong></div>
+        <div class="action-bar-buttons">
+          <button type="button" class="btn ghost" disabled>Очистить</button>
+          <button type="button" class="btn primary" disabled>Сохранить</button>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ====================================================== -->
+  <!-- STATE S1_NoStand -->
+  <!-- ====================================================== -->
+  <section class="state-block">
+    <div class="state-header">
+      <span class="state-tag">S1 · NoStand</span>
+      <h2 class="state-title">Проект выбран — нужен штатив</h2>
+      <span class="state-note">Канвас справа подсказывает следующее действие.</span>
+    </div>
+
+    <div class="app">
+      <header class="app-header">
+        <div class="crumb">
+          <span class="crumb-title">Добавить образцы</span>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-item done"><span class="dot"></span>Проект</span>
+          <span class="crumb-item active"><span class="dot"></span>Штатив</span>
+          <span class="crumb-item"><span class="dot"></span>Сканер</span>
+          <span class="crumb-item"><span class="dot"></span>Сохранение</span>
+        </div>
+        <div class="header-meta">
+          <span class="pill primary">CN0</span>
+          <span class="pill muted">0 штативов</span>
+          <span class="pill todo">штрих-код · позже</span>
+        </div>
+      </header>
+
+      <div class="app-main">
+        <aside class="pane-left">
+          <div class="section">
+            <h3 class="section-title">Проект <span class="badge-dict">справочник</span></h3>
+            <select class="select"><option>CN0</option></select>
+          </div>
+
+          <div class="section dimmed">
+            <h3 class="section-title">Сканер ШК</h3>
+            <p class="section-hint">Добавьте штатив, чтобы начать сканирование.</p>
+            <input class="input mono" placeholder="Введите или отсканируйте код…" />
+          </div>
+        </aside>
+
+        <main class="pane-right">
+          <div class="canvas">
+            <div class="canvas-header">
+              <h3>Штативы</h3>
+            </div>
+            <div class="add-stand-card primary">
+              + Добавить штатив
+              <span style="display:block; font-size: 11px; opacity: .7; font-weight: 400; margin-top: 4px;">(в будущем — выбор из справочника штативов)</span>
+            </div>
+            <div class="footnote">
+              <strong>TODO следующего этапа:</strong> здесь будет селект штатива из справочника. При выборе подтянутся <code>rows × columns</code> и матрица отрендерится под нужный формат.
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <footer class="action-bar">
+        <div class="action-bar-status">Готово к сохранению: <strong>0</strong></div>
+        <div class="action-bar-buttons">
+          <button type="button" class="btn ghost" disabled>Очистить</button>
+          <button type="button" class="btn primary" disabled>Сохранить</button>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ====================================================== -->
+  <!-- STATE S3_Filling — рабочий режим, разные размеры -->
+  <!-- ====================================================== -->
+  <section class="state-block">
+    <div class="state-header">
+      <span class="state-tag">S3 · Filling</span>
+      <h2 class="state-title">Рабочий режим — два штатива разных форматов</h2>
+      <span class="state-note">Один штатив 9×9 (криоштатив), второй 6×8. Матрица динамическая. Заметь зарезервированные ячейки на первом.</span>
+    </div>
+
+    <div class="app">
+      <header class="app-header">
+        <div class="crumb">
+          <span class="crumb-title">Добавить образцы</span>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-item done"><span class="dot"></span>Проект</span>
+          <span class="crumb-item done"><span class="dot"></span>Штатив</span>
+          <span class="crumb-item active"><span class="dot"></span>Сканер</span>
+          <span class="crumb-item"><span class="dot"></span>Сохранение</span>
+        </div>
+        <div class="header-meta">
+          <span class="pill primary">CN0</span>
+          <span class="pill">STAND-001 · активный</span>
+          <span class="pill">9×9</span>
+          <span class="pill todo">штрих-код · позже</span>
+        </div>
+      </header>
+
+      <div class="app-main">
+        <aside class="pane-left">
+          <div class="section">
+            <h3 class="section-title">Сканер ШК</h3>
+            <div style="display:flex; gap:6px;">
+              <input class="input mono" placeholder="Введите или отсканируйте…" style="flex:1" />
+              <button type="button" class="btn">+ В список</button>
+            </div>
+            <div class="queue">
+              <div style="font-size:11px; color:var(--text-muted); margin-top: 4px;">Очередь (3)</div>
+              <div class="queue-item"><span>B-A009</span><span class="remove">✕</span></div>
+              <div class="queue-item"><span>B-A010</span><span class="remove">✕</span></div>
+              <div class="queue-item"><span>B-A011</span><span class="remove">✕</span></div>
+              <button type="button" class="btn primary queue-confirm">✓ Подтвердить очередь (3)</button>
+            </div>
+          </div>
+
+          <div class="section">
+            <h3 class="section-title">Реквизиты партии</h3>
+            <p class="section-hint">Значения применяются ко всем аликвотам активного штатива.</p>
+            <div class="field-row">
+              <div class="field">
+                <span class="label">Локация <span class="badge-dict">справочник</span></span>
+                <select class="select">
+                  <option>Биобанк-1</option>
+                  <option>Биобанк-2</option>
+                  <option>Холодильник-04</option>
+                </select>
+              </div>
+              <div class="field">
+                <span class="label">Биоматериал <span class="badge-dict">справочник</span></span>
+                <select class="select">
+                  <option>PBMC</option>
+                  <option>Плазма</option>
+                  <option>Сыворотка</option>
+                  <option>Цельная кровь</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field"><span class="label">Полка</span><input class="input" value="3" /></div>
+              <div class="field"><span class="label">Рэк</span><input class="input" value="A" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><span class="label">Хранилище</span><input class="input" value="LN2" /></div>
+              <div class="field"><span class="label">Температура</span><input class="input" value="-196" /></div>
+            </div>
+          </div>
+        </aside>
+
+        <main class="pane-right">
+          <div class="canvas">
+            <div class="canvas-header">
+              <h3>Штативы</h3>
+              <button type="button" class="btn sm">+ Штатив</button>
+            </div>
+
+            <div class="stand-grid">
+              <!-- STAND-001 — 9×9 active -->
+              <div class="stand active">
+                <div class="stand-head">
+                  <div>
+                    <div class="stand-name">STAND-001</div>
+                    <div class="stand-active-mark">● активный</div>
+                  </div>
+                  <span class="stand-size">9 × 9 · 81</span>
+                </div>
+                <div class="matrix cols-9">
+                  <!-- 8 filled, 3 queued, 5 reserved, остальные пустые -->
+                  <div class="cell filled"></div><div class="cell filled"></div><div class="cell filled"></div><div class="cell filled"></div><div class="cell filled"></div><div class="cell filled"></div><div class="cell filled"></div><div class="cell filled"></div><div class="cell queued"></div>
+                  <div class="cell queued"></div><div class="cell queued"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                  <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                  <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                  <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                  <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                  <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                  <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                  <div class="cell reserved"></div><div class="cell reserved"></div><div class="cell reserved"></div><div class="cell reserved"></div><div class="cell reserved"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                </div>
+                <div class="stand-meta" style="margin-top:8px;">
+                  8 / 81 размещено · 3 в очереди · <span style="color: var(--text-muted)">5 зарезервировано</span>
+                </div>
+              </div>
+
+              <!-- STAND-002 — 6×8 (новый формат) -->
+              <div class="stand">
+                <div class="stand-head">
+                  <div>
+                    <div class="stand-name">STAND-002</div>
+                    <div class="stand-meta">кликни чтобы активировать</div>
+                  </div>
+                  <span class="stand-size">6 × 8 · 48</span>
+                </div>
+                <div class="matrix cols-8">
+                  <div class="cell filled"></div><div class="cell filled"></div><div class="cell filled"></div><div class="cell filled"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                  <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                  <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                  <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                  <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                  <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                </div>
+                <div class="stand-meta" style="margin-top:8px;">4 / 48 размещено</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="section-title" style="margin-bottom: 8px;">Аликвоты — STAND-001</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Штрих-код</th>
+                    <th>Коорд.</th>
+                    <th>Биоматериал</th>
+                    <th>Локация</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>B-A001</td><td>A1</td><td>PBMC</td><td>Биобанк-1</td><td class="td-actions"><button type="button" class="btn ghost sm danger">✕</button></td></tr>
+                  <tr><td>B-A002</td><td>A2</td><td>PBMC</td><td>Биобанк-1</td><td class="td-actions"><button type="button" class="btn ghost sm danger">✕</button></td></tr>
+                  <tr><td>B-A003</td><td>A3</td><td>PBMC</td><td>Биобанк-1</td><td class="td-actions"><button type="button" class="btn ghost sm danger">✕</button></td></tr>
+                  <tr><td>B-A004</td><td>A4</td><td>PBMC</td><td>Биобанк-1</td><td class="td-actions"><button type="button" class="btn ghost sm danger">✕</button></td></tr>
+                  <tr><td class="td-faint">… ещё 4 строки</td><td colspan="4"></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="footnote">
+              <strong>Про зарезервированные (полоска):</strong> 5 ячеек в последней строке штатива STAND-001 показаны как «зарезервированные» — лаборант знает, что эти позиции отведены проекту CN0 и заполняться не будут. В БД они существуют как <code>aliquot_number = "000"</code>. UI-действие «Зарезервировать» (выделить ячейки → кнопка) — следующий этап; сейчас в коде только фильтрация при подгрузке.
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <footer class="action-bar">
+        <div class="action-bar-status">Готово к сохранению: <strong>12</strong> · в очереди: 3 · резерв не считается</div>
+        <div class="action-bar-buttons">
+          <button type="button" class="btn ghost danger">Очистить всё</button>
+          <button type="button" class="btn primary">Сохранить (12)</button>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ====================================================== -->
+  <!-- Reference card — статусы ячеек -->
+  <!-- ====================================================== -->
+  <section class="state-block">
+    <div class="state-header">
+      <span class="state-tag">REF</span>
+      <h2 class="state-title">Состояния ячейки на матрице</h2>
+      <span class="state-note">Справочный блок — четыре визуальных состояния ячейки штатива.</span>
+    </div>
+
+    <div class="app" style="padding: 24px;">
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
+        <div>
+          <div class="matrix cols-8" style="max-width: 160px;">
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          </div>
+          <div style="margin-top: 8px; font-size: 12px;"><strong>empty</strong></div>
+          <div style="font-size: 11px; color: var(--text-muted);">Пустая ячейка, можно заполнить</div>
+        </div>
+        <div>
+          <div class="matrix cols-8" style="max-width: 160px;">
+            <div class="cell filled"></div><div class="cell filled"></div><div class="cell filled"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          </div>
+          <div style="margin-top: 8px; font-size: 12px;"><strong>filled</strong></div>
+          <div style="font-size: 11px; color: var(--text-muted);">Реальная аликвота, сохраняется</div>
+        </div>
+        <div>
+          <div class="matrix cols-8" style="max-width: 160px;">
+            <div class="cell queued"></div><div class="cell queued"></div><div class="cell"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          </div>
+          <div style="margin-top: 8px; font-size: 12px;"><strong>queued</strong></div>
+          <div style="font-size: 11px; color: var(--text-muted);">В очереди сканера, до подтверждения</div>
+        </div>
+        <div>
+          <div class="matrix cols-8" style="max-width: 160px;">
+            <div class="cell reserved"></div><div class="cell reserved"></div><div class="cell"></div><div class="cell"></div>
+            <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+          </div>
+          <div style="margin-top: 8px; font-size: 12px;"><strong>reserved</strong></div>
+          <div style="font-size: 11px; color: var(--text-muted);">Закреплено за проектом, пусто. В БД <code>= "000"</code></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

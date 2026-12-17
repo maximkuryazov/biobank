@@ -1,0 +1,35 @@
+{
+  "name": "biobank-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.16.1",
+  "scripts": {
+    "dev": "pnpm --filter @biobank/types build && pnpm --parallel --filter @biobank/api --filter @biobank/web dev",
+    "local:first": "podman compose up -d db && pnpm db:migrate && pnpm db:seed && pnpm dev",
+    "local": "podman compose up -d db && pnpm db:migrate && pnpm dev",
+    "build": "pnpm --recursive build",
+    "api:dev": "pnpm --filter @biobank/api dev",
+    "web:dev": "pnpm --filter @biobank/web dev",
+    "db:generate": "pnpm --filter @biobank/api db:generate",
+    "db:migrate": "pnpm --filter @biobank/api db:migrate",
+    "db:studio": "pnpm --filter @biobank/api db:studio",
+    "db:seed": "pnpm --filter @biobank/api db:seed",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:reset": "docker compose down -v && docker compose up -d",
+    "test": "pnpm test:unit && pnpm test:e2e",
+    "test:unit": "pnpm --filter @biobank/api test:unit && pnpm --filter @biobank/web test:unit",
+    "test:e2e": "pnpm --filter @biobank/web test:e2e",
+    "lint": "biome lint .",
+    "format": "biome format . --write",
+    "check": "biome check ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.2",
+    "typescript": "5.7.2"
+  },
+  "dependencies": {
+    "@emotion/cache": "11.11.0",
+    "@emotion/react": "11.11.4"
+  }
+}

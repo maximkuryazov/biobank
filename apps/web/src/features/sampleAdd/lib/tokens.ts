@@ -1,0 +1,42 @@
+export const LINEAR = {
+  accent: "#0F766E",
+  accentHover: "#0B5F59",
+  accentSoft: "#E0F2FE",
+  hairline: "#D8E3EA",
+  hairlineStrong: "#BAE6FD",
+  bg: "#F8FAFC",
+  surface: "#ffffff",
+  surfaceMuted: "#F8FAFC",
+  text: "#0F172A",
+  textMuted: "#475569",
+  textFaint: "#94A3B8",
+  success: "#16A34A",
+  warning: "#f59e0b",
+  warningSoft: "#fef3c7",
+  warningBorder: "#fde68a",
+  warningText: "#92400e",
+  danger: "#DC2626",
+  dangerSoft: "#FEE2E2",
+  dangerBorder: "#FCA5A5",
+  accentLvl: "#0284C7",
+  accentLvlSoft: "#E0F2FE",
+  accentLvlBorder: "#7DD3FC",
+  accentCsp: "#EA580C",
+  accentCspSoft: "#FFEDD5",
+  accentCspBorder: "#FDBA74",
+  filledSoft: "#DCFCE7",
+  filledBorder: "#BBF7D0",
+  filledText: "#15803D",
+  cellEmpty: "#F8FAFC",
+  cellFilled: "#0F766E",
+  cellQueued: "#E0F2FE",
+  cellQueuedBorder: "#0F766E",
+  cellReserved: "#E2E8F0",
+  cellReservedStripe: "#64748B",
+  mono: '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace',
+} as const;
+
+export const RESERVED_STRIPE_BG = `repeating-linear-gradient(45deg, ${LINEAR.cellReserved} 0 4px, ${LINEAR.cellReservedStripe} 4px 6px)`;
+
+export const FILLED_BOTH_BG = `linear-gradient(135deg, ${LINEAR.accentLvlSoft} 0%, ${LINEAR.accentLvlSoft} 50%, ${LINEAR.accentCspSoft} 50%, ${LINEAR.accentCspSoft} 100%)`;
+export const FILLED_BOTH_DOT = `linear-gradient(135deg, ${LINEAR.accentLvl} 0%, ${LINEAR.accentLvl} 50%, ${LINEAR.accentCsp} 50%, ${LINEAR.accentCsp} 100%)`;

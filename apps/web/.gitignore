@@ -1,0 +1,7 @@
+node_modules
+.next
+
+# Environment files
+deploy/.env.production
+.env.local
+.env.*.local

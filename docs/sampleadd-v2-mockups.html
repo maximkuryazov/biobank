@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>sampleAdd v2 — моки для обсуждения</title>
+<style>
+  /* =========================================
+     ТОКЕНЫ из apps/web/src/features/sampleAdd/lib/tokens.ts
+     ========================================= */
+  :root {
+    --accent:             #0F766E;
+    --accent-hover:       #0B5F59;
+    --accent-soft:        #E0F2FE;
+    --hairline:           #D8E3EA;
+    --hairline-strong:    #BAE6FD;
+    --bg:                 #F8FAFC;
+    --surface:            #ffffff;
+    --surface-muted:      #F8FAFC;
+    --text:               #0F172A;
+    --text-muted:         #475569;
+    --text-faint:         #94A3B8;
+    --success:            #16A34A;
+    --warning:            #f59e0b;
+    --warning-soft:       #fef3c7;
+    --warning-border:     #fde68a;
+    --warning-text:       #92400e;
+    --danger:             #DC2626;
+    --cell-empty:         #F8FAFC;
+    --cell-filled:        #0F766E;
+    --cell-queued:        #E0F2FE;
+    --cell-queued-border: #0F766E;
+    --cell-reserved:      #E2E8F0;
+    --mono:               'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    --sans:               -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+
+    /* spacing */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-5: 20px;
+    --sp-6: 24px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--text);
+    background: #E8EEF3;
+    padding: 32px 24px;
+    line-height: 1.5;
+  }
+
+  /* ---- PAGE TITLE ---- */
+  .page-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .page-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 40px;
+  }
+
+  /* ---- SCREEN WRAPPER ---- */
+  .screen-block {
+    margin-bottom: 64px;
+  }
+  .screen-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-faint);
+    margin-bottom: 8px;
+  }
+  .screen-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .screen-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    max-width: 760px;
+  }
+
+  /* ---- APP SHELL ---- */
+  .app-shell {
+    background: var(--bg);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--hairline);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    max-width: 1200px;
+  }
+
+  /* ---- HEADER ---- */
+  .app-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--hairline);
+    padding: var(--sp-3) var(--sp-5);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    flex-wrap: wrap;
+  }
+  .header-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .header-sep { color: var(--hairline); font-size: 18px; }
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .badge-val {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-weight: 600;
+  }
+  .badge-val.muted {
+    background: var(--surface-muted);
+    color: var(--text-faint);
+    border: 1px solid var(--hairline);
+  }
+
+  /* ---- MAIN TWO-PANE ---- */
+  .two-pane {
+    display: flex;
+    min-height: 480px;
+  }
+  .pane-left {
+    width: 320px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--hairline);
+    padding: var(--sp-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-5);
+  }
+  .pane-right {
+    flex: 1;
+    background: var(--surface);
+    padding: var(--sp-4);
+    overflow: auto;
+  }
+
+  /* ---- SECTION HEADERS ---- */
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: var(--sp-2);
+  }
+
+  /* ---- DIMMED ---- */
+  .dimmed {
+    opacity: 0.38;
+    pointer-events: none;
+  }
+
+  /* ---- FORM ELEMENTS ---- */
+  .field-row {
+    display: flex;
+    gap: var(--sp-2);
+    align-items: center;
+  }
+  .input {
+    flex: 1;
+    height: 32px;
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    padding: 0 var(--sp-3);
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    min-width: 0;
+  }
+  .input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(15,118,110,0.12);
+  }
+  .input.focused {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(15,118,110,0.12);
+  }
+  .input.wide { width: 100%; }
+  .input.error { border-color: var(--danger); }
+  .input.success { border-color: var(--success); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    border: none;
+    transition: background 0.12s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--hairline);
+    color: var(--text-muted);
+  }
+  .btn-danger {
+    background: transparent;
+    border: 1px solid #fecaca;
+    color: var(--danger);
+  }
+  .btn-sm {
+    height: 26px;
+    padding: 0 8px;
+    font-size: 11px;
+    border-radius: 4px;
+  }
+  .btn-ghost {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 0 6px;
+  }
+
+  /* ---- MODE TOGGLE ---- */
+  .mode-toggle {
+    display: inline-flex;
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: var(--sp-3);
+  }
+  .mode-tab {
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-right: 1px solid var(--hairline);
+    background: var(--surface);
+    user-select: none;
+    transition: background 0.1s, color 0.1s;
+  }
+  .mode-tab:last-child { border-right: none; }
+  .mode-tab.active {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* ---- BATCH GROUP (очередь + реквизиты партии в одном контейнере) ---- */
+  .batch-group {
+    border: 1.5px solid var(--accent);
+    border-radius: 8px;
+    background: rgba(15,118,110,0.03);
+    overflow: hidden;
+  }
+  .batch-group-header {
+    background: rgba(15,118,110,0.07);
+    border-bottom: 1px solid rgba(15,118,110,0.15);
+    padding: 7px var(--sp-3);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .batch-group-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    flex: 1;
+  }
+  .batch-group-stand {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(15,118,110,0.10);
+    border-radius: 4px;
+    padding: 2px 7px;
+  }
+  .batch-group-body {
+    padding: var(--sp-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+  }
+  .batch-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+  .batch-divider {
+    height: 1px;
+    background: rgba(15,118,110,0.12);
+    margin: 0;
+  }
+
+  /* ---- QUEUE LIST ---- */
+  .queue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .queue-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px var(--sp-2);
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+  }
+  .queue-codes {
+    display: flex;
+    gap: var(--sp-2);
+    align-items: center;
+  }
+  .queue-code {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text);
+  }
+  .queue-lvl {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface-muted);
+    border-radius: 3px;
+    padding: 1px 5px;
+    border: 1px solid var(--hairline);
+  }
+  .queue-lvl.empty {
+    color: var(--text-faint);
+    border-style: dashed;
+  }
+  .queue-badge-no-sk {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--warning-text);
+    background: var(--warning-soft);
+    border: 1px solid var(--warning-border);
+    border-radius: 3px;
+    padding: 1px 5px;
+  }
+  .queue-remove {
+    font-size: 12px;
+    color: var(--text-faint);
+    cursor: pointer;
+    padding: 0 4px;
+  }
+  .queue-remove:hover { color: var(--danger); }
+
+  /* ---- MATRIX ---- */
+  .matrix-wrapper {
+    overflow-x: auto;
+  }
+  .matrix {
+    display: inline-grid;
+    gap: 3px;
+    padding: var(--sp-2);
+    background: var(--surface-muted);
+    border-radius: 6px;
+    border: 1px solid var(--hairline);
+  }
+  .matrix-cell {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    border: 1px solid var(--hairline);
+    background: var(--cell-empty);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-family: var(--mono);
+    color: var(--text-faint);
+    cursor: default;
+    transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+    position: relative;
+  }
+  .matrix-cell.filled {
+    background: var(--cell-filled);
+    border-color: var(--accent-hover);
+    color: #fff;
+  }
+  .matrix-cell.queued {
+    background: var(--cell-queued);
+    border-color: var(--cell-queued-border);
+    color: var(--accent);
+    font-weight: 600;
+    box-shadow: 0 0 0 1px var(--accent);
+    cursor: grab;
+  }
+  .matrix-cell.queued-last {
+    background: #BAE6FD;
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+    box-shadow: 0 0 0 2px var(--accent);
+    cursor: grab;
+  }
+  .matrix-cell.drag-over {
+    background: #f0fdf4;
+    border: 2px dashed var(--success);
+    color: var(--success);
+  }
+  .matrix-cell.dragging {
+    background: var(--cell-queued);
+    border-color: var(--accent);
+    box-shadow: 0 4px 14px rgba(15,118,110,0.30);
+    transform: translateY(-3px) scale(1.08);
+    z-index: 10;
+    opacity: 0.9;
+    cursor: grabbing;
+  }
+  .matrix-cell.reserved {
+    background: repeating-linear-gradient(
+      45deg,
+      var(--cell-reserved) 0 4px,
+      #64748B 4px 6px
+    );
+    border-color: #94A3B8;
+  }
+
+  .cell-tooltip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: #fff;
+    font-size: 10px;
+    font-family: var(--sans);
+    border-radius: 5px;
+    padding: 5px 8px;
+    white-space: nowrap;
+    z-index: 20;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    min-width: 110px;
+    text-align: left;
+  }
+  .cell-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: var(--text);
+  }
+
+  /* Hover тултип (перспектива) */
+  .matrix-cell.has-tooltip:hover .cell-tooltip {
+    display: block;
+  }
+
+  /* row/col labels */
+  .matrix-row-label {
+    font-size: 9px;
+    color: var(--text-faint);
+    font-family: var(--mono);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 4px;
+    width: 18px;
+  }
+  .matrix-col-label {
+    font-size: 9px;
+    color: var(--text-faint);
+    font-family: var(--mono);
+    text-align: center;
+    height: 16px;
+    line-height: 16px;
+  }
+
+  /* ---- STAND CARD ---- */
+  .stand-card {
+    border: 1.5px solid var(--hairline);
+    border-radius: 8px;
+    padding: var(--sp-3);
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 0.12s, box-shadow 0.12s;
+    margin-bottom: var(--sp-3);
+  }
+  .stand-card.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(15,118,110,0.10);
+  }
+  .stand-card-header {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-3);
+  }
+  .stand-name {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+  }
+  .stand-count {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface-muted);
+    border-radius: 4px;
+    padding: 2px 6px;
+    border: 1px solid var(--hairline);
+  }
+  .stand-active-badge {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(15,118,110,0.08);
+    border-radius: 4px;
+    padding: 2px 6px;
+  }
+
+  /* ---- ACTION BAR ---- */
+  .action-bar {
+    background: var(--surface);
+    border-top: 1px solid var(--hairline);
+    padding: var(--sp-3) var(--sp-5);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+  .action-bar-info {
+    flex: 1;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .action-bar-info strong {
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  /* ---- META FORM ---- */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-2);
+  }
+  .meta-field label {
+    display: block;
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-bottom: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .meta-field select, .meta-field .input {
+    width: 100%;
+    height: 28px;
+    font-size: 11px;
+  }
+  .meta-field select {
+    width: 100%;
+    height: 28px;
+    border: 1px solid var(--hairline);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--text);
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  /* ---- RIBBON / BANNER ---- */
+  .ribbon {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: var(--sp-2) var(--sp-3);
+    background: var(--warning-soft);
+    border: 1px solid var(--warning-border);
+    border-radius: 5px;
+    margin-bottom: var(--sp-3);
+    font-size: 12px;
+    color: var(--warning-text);
+  }
+  .ribbon-ok {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #15803d;
+  }
+
+  /* ---- DIVIDER ---- */
+  .divider {
+    height: 1px;
+    background: var(--hairline);
+    margin: var(--sp-3) 0;
+  }
+
+  /* ---- FUTURE TAG ---- */
+  .future-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: var(--text-faint);
+    border: 1px dashed var(--text-faint);
+    border-radius: 4px;
+    padding: 2px 8px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* ---- CONFIRMED STATE: overlay ---- */
+  .confirmed-overlay {
+    position: relative;
+  }
+  .confirmed-badge {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--success);
+    vertical-align: middle;
+  }
+
+  /* ---- SPINNER ---- */
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+    margin-right: 5px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---- RESPONSIVE NOTE ---- */
+  .resp-note {
+    font-size: 11px;
+    color: var(--text-faint);
+    text-align: right;
+    margin-top: 6px;
+  }
+
+  /* ---- TOOLTIP FOR FUTURE FEATURE ---- */
+  .tooltip-demo-wrap {
+    background: var(--surface-muted);
+    border: 1px dashed var(--text-faint);
+    border-radius: 8px;
+    padding: var(--sp-4);
+    margin-top: var(--sp-3);
+  }
+  .tooltip-demo-label {
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-bottom: var(--sp-3);
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-title">sampleAdd v2 — Моки для обсуждения</div>
+<div class="page-subtitle">
+  Статичные превью ключевых состояний. Не продакшн-код — только материал для согласования флоу.<br>
+  Цвета: токены LINEAR из <code>tokens.ts</code>. Состояния пронумерованы по state machine из FLOW.md.
+</div>
+
+
+<!-- ================================================================
+     МОК (а): Режим "оба" — два инпута ШК+ЛВЛ, очередь пар, матрица 9×9
+     ================================================================ -->
+<div class="screen-block">
+  <div class="screen-label">Мок (а) · S3_Filling · Режим "оба" · Штатив 9×9</div>
+  <div class="screen-title">Два инпута ШК + ЛВЛ — пик-за-пиком: каждая пара сразу встаёт в матрицу</div>
+  <div class="screen-desc">
+    Каждый «пик» одной пробирки (ШК + ЛВЛ за один заход) немедленно помещает аликвоту в следующую свободную ячейку матрицы активного штатива (A1 → A2 → A3 …). Матрица — главное превью: лаборант наблюдает, как штатив заполняется в реальном времени. Очередь в контейнере «Партия» — вспомогательный список, дублирующий матрицу в текстовой форме. Последняя вставленная аликвота выделена ярче остальных. Любую queued-аликвоту можно перетащить в другую ячейку drag-and-drop. Кнопка «Зафиксировать расположение» меняет queued → confirmed без переупаковки — всё остаётся там, где лаборант видел.
+  </div>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <div class="app-header">
+      <span class="header-title">Добавить образцы</span>
+      <span class="header-sep">·</span>
+      <span class="header-badge">Проект: <span class="badge-val">CN0</span></span>
+      <span class="header-sep">·</span>
+      <span class="header-badge">Штатив: <span class="badge-val">STAND-001</span></span>
+      <span class="header-sep">·</span>
+      <span class="header-badge">Аликвот: <span class="badge-val">5</span></span>
+      <span class="header-sep">·</span>
+      <span class="header-badge">В очереди: <span class="badge-val">3</span></span>
+    </div>
+
+    <!-- MAIN -->
+    <div class="two-pane">
+      <!-- LEFT -->
+      <div class="pane-left">
+
+        <!-- Проект -->
+        <div>
+          <div class="section-label">Проект</div>
+          <select style="width:100%;height:32px;border:1px solid var(--hairline);border-radius:6px;padding:0 8px;font-size:12px;color:var(--text);background:var(--surface);">
+            <option selected>CN0 — Когорта нейро</option>
+          </select>
+        </div>
+
+        <!-- Штатив -->
+        <div>
+          <div class="section-label">Штатив</div>
+          <div style="font-size:11px;color:var(--text-faint);margin-bottom:6px;">Введите ШК или отсканируйте (3 доступно)</div>
+          <div class="field-row">
+            <input class="input success" style="font-family:var(--mono)" value="STAND-001" readonly />
+            <button type="button" class="btn btn-outline btn-sm">+ Ещё</button>
+          </div>
+          <div style="font-size:10px;color:var(--success);margin-top:4px;">✓ Штатив найден в реестре · 9×9</div>
+        </div>
+
+        <!-- Сканер кодов — режим ОБА -->
+        <div>
+          <div class="section-label">Сканер кодов</div>
+
+          <!-- Переключатель режима -->
+          <div class="mode-toggle">
+            <div class="mode-tab">только ШК</div>
+            <div class="mode-tab">только ЛВЛ</div>
+            <div class="mode-tab active">оба</div>
+          </div>
+
+          <!-- Два поля рядом -->
+          <div>
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <div style="flex:1;">
+                <div style="font-size:10px;color:var(--text-faint);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.05em;">ШК (aliquot_number)</div>
+                <input class="input" style="width:100%;font-family:var(--mono)" placeholder="Сканируйте ШК…" value="B-A006" readonly />
+              </div>
+              <div style="flex:1;">
+                <div style="font-size:10px;color:var(--text-faint);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.05em;">ЛВЛ (lvl)</div>
+                <input class="input focused" style="width:100%;font-family:var(--mono)" placeholder="Отсканируйте ЛВЛ…" />
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" style="flex:1;">В список (Enter)</button>
+              <button type="button" class="btn btn-ghost btn-sm">Пропустить ЛВЛ</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BATCH GROUP: очередь + реквизиты в одном контейнере -->
+        <div class="batch-group">
+          <div class="batch-group-header">
+            <span class="batch-group-title">Партия</span>
+            <span class="batch-group-stand">STAND-001</span>
+          </div>
+          <div class="batch-group-body">
+
+            <!-- Очередь — вспомогательный список (главное превью — матрица справа) -->
+            <div>
+              <div class="batch-section-label" style="display:flex;align-items:center;gap:6px;">
+                Очередь (3) <span style="font-size:9px;color:var(--text-faint);font-weight:400;text-transform:none;letter-spacing:0;">— позиции уже видны в матрице</span>
+              </div>
+              <div class="queue-list">
+                <div class="queue-item">
+                  <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                    <span style="font-family:var(--mono);font-size:10px;color:var(--accent);background:rgba(15,118,110,0.08);border-radius:3px;padding:1px 5px;flex-shrink:0;">A3</span>
+                    <div class="queue-codes">
+                      <span class="queue-code">B-A003</span>
+                      <span class="queue-lvl">L-003</span>
+                    </div>
+                  </div>
+                  <span class="queue-remove">✕</span>
+                </div>
+                <div class="queue-item">
+                  <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                    <span style="font-family:var(--mono);font-size:10px;color:var(--accent);background:rgba(15,118,110,0.08);border-radius:3px;padding:1px 5px;flex-shrink:0;">A4</span>
+                    <div class="queue-codes">
+                      <span class="queue-code">B-A004</span>
+                      <span class="queue-lvl">L-004</span>
+                    </div>
+                  </div>
+                  <span class="queue-remove">✕</span>
+                </div>
+                <div class="queue-item" style="border-color:var(--accent);background:rgba(186,230,253,0.25);">
+                  <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                    <span style="font-family:var(--mono);font-size:10px;color:var(--accent);background:rgba(15,118,110,0.12);border-radius:3px;padding:1px 5px;flex-shrink:0;font-weight:700;">A5</span>
+                    <div class="queue-codes">
+                      <span class="queue-code" style="font-weight:700;">B-A005</span>
+                      <span class="queue-lvl empty">ЛВЛ не задан</span>
+                    </div>
+                    <span style="font-size:9px;color:var(--accent);margin-left:auto;margin-right:4px;">← только что</span>
+                  </div>
+                  <span class="queue-remove">✕</span>
+                </div>
+              </div>
+              <div style="margin-top:8px;">
+                <button type="button" class="btn btn-primary" style="width:100%;font-size:11px;">✓ Зафиксировать расположение (3)</button>
+              </div>
+              <div style="margin-top:5px;font-size:10px;color:var(--text-faint);text-align:center;">потяните ячейку в матрице, чтобы переставить</div>
+            </div>
+
+            <div class="batch-divider"></div>
+
+            <!-- Реквизиты партии -->
+            <div>
+              <div class="batch-section-label">Реквизиты (применяются к кодам выше)</div>
+              <div class="meta-grid">
+                <div class="meta-field">
+                  <label>Локация</label>
+                  <select><option>Морозильник А-1</option></select>
+                </div>
+                <div class="meta-field">
+                  <label>Полка</label>
+                  <input class="input" value="3" style="font-size:11px;height:28px;" />
+                </div>
+                <div class="meta-field">
+                  <label>Рэк</label>
+                  <input class="input" value="B" style="font-size:11px;height:28px;" />
+                </div>
+                <div class="meta-field">
+                  <label>Биоматериал</label>
+                  <select><option>PBMC</option></select>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: канвас — главное превью live-раскладки -->
+      <div class="pane-right">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+          <span style="font-size:13px;font-weight:700;color:var(--text);">Штативы</span>
+          <span style="font-size:11px;color:var(--text-muted);">1 штатив</span>
+          <button type="button" class="btn btn-outline btn-sm" style="margin-left:auto;">Зарезервировать ячейки</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:12px;background:rgba(15,118,110,0.04);border:1px solid rgba(15,118,110,0.15);border-radius:5px;padding:5px 10px;">
+          Матрица — live-превью. Каждый пик сразу ставит аликвоту в следующую свободную ячейку. Queued-ячейки можно перетаскивать (grab-курсор).
+        </div>
+
+        <!-- Карточка STAND-001 (active) — 9×9 -->
+        <div class="stand-card active">
+          <div class="stand-card-header">
+            <span class="stand-name">STAND-001</span>
+            <span class="stand-active-badge">активный</span>
+            <span style="font-size:10px;color:var(--text-faint);">9×9</span>
+            <span class="stand-count">5 / 81</span>
+            <button type="button" class="btn btn-ghost btn-sm" style="color:var(--text-faint)">✕</button>
+          </div>
+
+          <!-- 9×9 матрица:
+               filled A1,A2,B1,B2 — уже подтверждены ранее
+               queued A3,A4 — пикнуты, авто-позиция по порядку
+               queued-last A5 — только что пикнута (яркий акцент)
+               остальные пусты -->
+          <div class="matrix-wrapper">
+            <div class="matrix" style="grid-template-columns: 18px repeat(9, 28px);">
+              <div></div>
+              <div class="matrix-col-label">1</div><div class="matrix-col-label">2</div>
+              <div class="matrix-col-label">3</div><div class="matrix-col-label">4</div>
+              <div class="matrix-col-label">5</div><div class="matrix-col-label">6</div>
+              <div class="matrix-col-label">7</div><div class="matrix-col-label">8</div>
+              <div class="matrix-col-label">9</div>
+
+              <!-- row A: A1,A2 filled; A3,A4 queued; A5 queued-last (последний пик); A6–A9 пусто -->
+              <div class="matrix-row-label">A</div>
+              <div class="matrix-cell filled">A1</div>
+              <div class="matrix-cell filled">A2</div>
+              <div class="matrix-cell queued" title="B-A003 / L-003 · пик №1">A3</div>
+              <div class="matrix-cell queued" title="B-A004 / L-004 · пик №2">A4</div>
+              <div class="matrix-cell queued-last" title="B-A005 / ЛВЛ не задан · пик №3 (только что)">A5</div>
+              <div class="matrix-cell"></div>
+              <div class="matrix-cell"></div>
+              <div class="matrix-cell"></div>
+              <div class="matrix-cell"></div>
+
+              <!-- row B: B1,B2 filled; rest empty -->
+              <div class="matrix-row-label">B</div>
+              <div class="matrix-cell filled">B1</div>
+              <div class="matrix-cell filled">B2</div>
+              <div class="matrix-cell"></div>
+              <div class="matrix-cell"></div>
+              <div class="matrix-cell"></div>
+              <div class="matrix-cell"></div>
+              <div class="matrix-cell"></div>
+              <div class="matrix-cell"></div>
+              <div class="matrix-cell"></div>
+
+              <!-- rows C–I: empty -->
+              <div class="matrix-row-label">C</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-row-label">D</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-row-label">E</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-row-label">F</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-row-label">G</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-row-label">H</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-row-label">I</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:8px;display:flex;gap:12px;align-items:center;font-size:11px;color:var(--text-faint);flex-wrap:wrap;">
+            <span style="display:inline-flex;align-items:center;gap:4px;">
+              <span style="display:inline-block;width:10px;height:10px;background:var(--cell-filled);border-radius:2px;"></span> подтверждено (5)
+            </span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">
+              <span style="display:inline-block;width:10px;height:10px;background:var(--cell-queued);border:1px solid var(--accent);border-radius:2px;"></span> queued (2)
+            </span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">
+              <span style="display:inline-block;width:10px;height:10px;background:#BAE6FD;border:2px solid var(--accent);border-radius:2px;"></span> только что пикнуто (1)
+            </span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">
+              <span style="display:inline-block;width:10px;height:10px;background:var(--cell-empty);border:1px solid var(--hairline);border-radius:2px;"></span> пусто (73)
+            </span>
+          </div>
+        </div>
+
+        <!-- Мини-блок: состояние перетаскивания (статичный намёк) -->
+        <div style="margin-top:16px;border:1px dashed var(--text-faint);border-radius:7px;padding:10px 12px;background:var(--surface-muted);">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-faint);margin-bottom:8px;">Состояние drag-and-drop (намёк)</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <!-- перетаскиваемая ячейка -->
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div class="matrix-cell dragging" style="width:34px;height:34px;font-size:9px;">A4</div>
+              <div style="font-size:9px;color:var(--text-faint);">тащим</div>
+            </div>
+            <div style="font-size:18px;color:var(--text-faint);">→</div>
+            <!-- целевая ячейка (подсветка контуром) -->
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div class="matrix-cell drag-over" style="width:34px;height:34px;font-size:9px;">B3</div>
+              <div style="font-size:9px;color:var(--text-faint);">цель</div>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-left:8px;">
+              Только queued-ячейки можно тащить. Cursor: grab / grabbing.<br>
+              Цель подсвечивается пунктиром — drop меняет позицию аликвоты.
+            </div>
+          </div>
+        </div>
+
+        <!-- + Добавить штатив -->
+        <button type="button" class="btn btn-outline btn-sm" style="margin-top:12px;">+ Добавить штатив</button>
+      </div>
+    </div>
+
+    <!-- ACTION BAR -->
+    <div class="action-bar">
+      <div class="action-bar-info">
+        Подтверждено: <strong>5</strong> · Ожидают фиксации: <strong>3</strong> · Всего видно в матрице: <strong>8</strong>
+      </div>
+      <button type="button" class="btn btn-danger btn-sm">Очистить всё</button>
+      <button type="button" class="btn btn-primary" style="opacity:0.4;cursor:not-allowed;">Сохранить (5)</button>
+      <span style="font-size:10px;color:var(--text-faint);margin-left:-8px;">↑ сначала зафиксируйте расположение</span>
+    </div>
+  </div>
+  <div class="resp-note">Desktop 1200px. На мобильном — left pane становится верхним блоком, right pane — нижним со скроллом.</div>
+</div>
+
+
+<!-- ================================================================
+     МОК (б): Режим "только ШК" · Штатив 6×8 (динамический размер)
+     ================================================================ -->
+<div class="screen-block">
+  <div class="screen-label">Мок (б) · S3_Filling · Режим "только ШК" · Штатив 6×8</div>
+  <div class="screen-title">Одно поле ввода — только aliquot_number (ШК). Матрица 6×8 — размер из справочника штатива.</div>
+  <div class="screen-desc">
+    Базовый режим. Одно поле. Enter добавляет код в очередь. ЛВЛ не вводится. Матрица штатива 6×8 (48 ячеек) — размер тянется из справочника (rows=6, columns=8), не хардкод. Сравни с 9×9 выше — сетка меняется.
+  </div>
+  <div class="app-shell">
+    <div class="app-header">
+      <span class="header-title">Добавить образцы</span>
+      <span class="header-sep">·</span>
+      <span class="header-badge">Проект: <span class="badge-val">CN0</span></span>
+      <span class="header-sep">·</span>
+      <span class="header-badge">Штатив: <span class="badge-val">STAND-002</span></span>
+      <span class="header-sep">·</span>
+      <span class="header-badge">Аликвот: <span class="badge-val">3</span></span>
+    </div>
+
+    <div class="two-pane">
+      <div class="pane-left">
+        <div>
+          <div class="section-label">Проект</div>
+          <select style="width:100%;height:32px;border:1px solid var(--hairline);border-radius:6px;padding:0 8px;font-size:12px;"><option>CN0 — Когорта нейро</option></select>
+        </div>
+
+        <div>
+          <div class="section-label">Штатив</div>
+          <div style="font-size:11px;color:var(--text-faint);margin-bottom:6px;">Введите ШК или отсканируйте</div>
+          <div class="field-row">
+            <input class="input success" style="font-family:var(--mono)" value="STAND-002" readonly />
+          </div>
+          <div style="font-size:10px;color:var(--success);margin-top:4px;">✓ Штатив найден в реестре · 6×8</div>
+        </div>
+
+        <div>
+          <div class="section-label">Сканер кодов</div>
+          <div class="mode-toggle">
+            <div class="mode-tab active">только ШК</div>
+            <div class="mode-tab">только ЛВЛ</div>
+            <div class="mode-tab">оба</div>
+          </div>
+
+          <!-- Одно поле -->
+          <div class="field-row" style="margin-top:8px;">
+            <input class="input focused" style="font-family:var(--mono)" placeholder="Введите или отсканируйте…" value="" />
+            <button type="button" class="btn btn-outline btn-sm">В список</button>
+          </div>
+        </div>
+
+        <!-- BATCH GROUP: очередь + реквизиты -->
+        <div class="batch-group">
+          <div class="batch-group-header">
+            <span class="batch-group-title">Партия</span>
+            <span class="batch-group-stand">STAND-002</span>
+          </div>
+          <div class="batch-group-body">
+
+            <div>
+              <div class="batch-section-label">Очередь (2)</div>
+              <div class="queue-list">
+                <div class="queue-item">
+                  <span class="queue-code">B-A003</span>
+                  <span class="queue-remove">✕</span>
+                </div>
+                <div class="queue-item">
+                  <span class="queue-code">B-A004</span>
+                  <span class="queue-remove">✕</span>
+                </div>
+              </div>
+              <div style="margin-top:8px;">
+                <button type="button" class="btn btn-primary" style="width:100%;font-size:11px;">✓ Подтвердить добавление (2)</button>
+              </div>
+            </div>
+
+            <div class="batch-divider"></div>
+
+            <div>
+              <div class="batch-section-label">Реквизиты (применяются к кодам выше)</div>
+              <div class="meta-grid">
+                <div class="meta-field"><label>Локация</label><select><option>Морозильник А-1</option></select></div>
+                <div class="meta-field"><label>Биоматериал</label><select><option>PBMC</option></select></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-right">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px;">Штативы</div>
+        <div class="stand-card active">
+          <div class="stand-card-header">
+            <span class="stand-name">STAND-002</span>
+            <span class="stand-active-badge">активный</span>
+            <span style="font-size:10px;color:var(--text-faint);">6×8</span>
+            <span class="stand-count">3 / 48</span>
+          </div>
+          <!-- 6×8 матрица (6 рядов A–F, 8 колонок) -->
+          <div class="matrix-wrapper">
+            <div class="matrix" style="grid-template-columns: 18px repeat(8, 28px);">
+              <div></div>
+              <div class="matrix-col-label">1</div><div class="matrix-col-label">2</div><div class="matrix-col-label">3</div>
+              <div class="matrix-col-label">4</div><div class="matrix-col-label">5</div><div class="matrix-col-label">6</div>
+              <div class="matrix-col-label">7</div><div class="matrix-col-label">8</div>
+
+              <div class="matrix-row-label">A</div>
+              <div class="matrix-cell filled">A1</div><div class="matrix-cell filled">A2</div>
+              <div class="matrix-cell queued">A3</div><div class="matrix-cell queued">A4</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div>
+
+              <div class="matrix-row-label">B</div>
+              <div class="matrix-cell filled">B1</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div>
+
+              <div class="matrix-row-label">C</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div>
+
+              <div class="matrix-row-label">D</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div>
+
+              <div class="matrix-row-label">E</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div>
+
+              <div class="matrix-row-label">F</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div>
+            </div>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:12px;align-items:center;font-size:11px;color:var(--text-faint);">
+            <span style="display:inline-flex;align-items:center;gap:4px;">
+              <span style="display:inline-block;width:10px;height:10px;background:var(--cell-filled);border-radius:2px;"></span> заполнено (3)
+            </span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">
+              <span style="display:inline-block;width:10px;height:10px;background:var(--cell-queued);border:1px solid var(--accent);border-radius:2px;"></span> в очереди (2)
+            </span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">
+              <span style="display:inline-block;width:10px;height:10px;background:var(--cell-empty);border:1px solid var(--hairline);border-radius:2px;"></span> пусто (43)
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <div class="action-bar-info">Готово к сохранению: <strong>3 / 3</strong></div>
+      <button type="button" class="btn btn-danger btn-sm">Очистить всё</button>
+      <button type="button" class="btn btn-primary" style="opacity:0.4;cursor:not-allowed;">Сохранить (3)</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================================================
+     МОК (в): Режим "только ЛВЛ" — СОЗДАЁТ аликвоту с пустым ШК
+     ================================================================ -->
+<div class="screen-block">
+  <div class="screen-label">Мок (в) · S3_Filling · Режим "только ЛВЛ"</div>
+  <div class="screen-title">Одно поле ЛВЛ. Аликвоты создаются с заполненным ЛВЛ и пустым ШК.</div>
+  <div class="screen-desc">
+    Режим "только ЛВЛ" создаёт аликвоты с заполненным полем lvl и пустым aliquot_number. ШК не задан — это разрешено (инвариант: хотя бы один из двух кодов присутствует). Созданные аликвоты в очереди показывают badge "ШК не задан". ЛВЛ — физический штрихкод производителя, глобально уникален; дубль ЛВЛ блокирует добавление жёсткой ошибкой.
+  </div>
+  <div class="app-shell">
+    <div class="app-header">
+      <span class="header-title">Добавить образцы</span>
+      <span class="header-sep">·</span>
+      <span class="header-badge">Проект: <span class="badge-val">CN0</span></span>
+      <span class="header-sep">·</span>
+      <span class="header-badge">Штатив: <span class="badge-val">STAND-001</span></span>
+      <span class="header-sep">·</span>
+      <span class="header-badge">Аликвот: <span class="badge-val">2</span></span>
+      <span class="header-sep">·</span>
+      <span class="header-badge">В очереди: <span class="badge-val">3</span></span>
+    </div>
+
+    <div class="two-pane">
+      <div class="pane-left">
+
+        <div>
+          <div class="section-label">Проект</div>
+          <select style="width:100%;height:32px;border:1px solid var(--hairline);border-radius:6px;padding:0 8px;font-size:12px;"><option>CN0 — Когорта нейро</option></select>
+        </div>
+
+        <div>
+          <div class="section-label">Штатив</div>
+          <div class="field-row">
+            <input class="input success" style="font-family:var(--mono)" value="STAND-001" readonly />
+          </div>
+          <div style="font-size:10px;color:var(--success);margin-top:4px;">✓ 9×9</div>
+        </div>
+
+        <div>
+          <div class="section-label">Сканер кодов</div>
+          <div class="mode-toggle">
+            <div class="mode-tab">только ШК</div>
+            <div class="mode-tab active">только ЛВЛ</div>
+            <div class="mode-tab">оба</div>
+          </div>
+
+          <!-- Одно поле ЛВЛ — моноширинное -->
+          <div style="margin-top:4px;">
+            <div style="font-size:10px;color:var(--text-faint);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.05em;">ЛВЛ (lvl) — физический ШК производителя</div>
+            <div class="field-row">
+              <input class="input focused" style="font-family:var(--mono);width:100%;" placeholder="Отсканируйте ЛВЛ…" />
+              <button type="button" class="btn btn-outline btn-sm">В список</button>
+            </div>
+            <div style="font-size:10px;color:var(--text-faint);margin-top:4px;">ЛВЛ глобально уникален. Дубль — жёсткая ошибка.</div>
+          </div>
+        </div>
+
+        <!-- BATCH GROUP: очередь ЛВЛ-кодов + реквизиты -->
+        <div class="batch-group">
+          <div class="batch-group-header">
+            <span class="batch-group-title">Партия</span>
+            <span class="batch-group-stand">STAND-001</span>
+          </div>
+          <div class="batch-group-body">
+
+            <div>
+              <div class="batch-section-label">Очередь (3)</div>
+              <div class="queue-list">
+                <div class="queue-item">
+                  <div class="queue-codes">
+                    <span class="queue-lvl">L-010</span>
+                    <span class="queue-badge-no-sk">ШК не задан</span>
+                  </div>
+                  <span class="queue-remove">✕</span>
+                </div>
+                <div class="queue-item">
+                  <div class="queue-codes">
+                    <span class="queue-lvl">L-011</span>
+                    <span class="queue-badge-no-sk">ШК не задан</span>
+                  </div>
+                  <span class="queue-remove">✕</span>
+                </div>
+                <div class="queue-item">
+                  <div class="queue-codes">
+                    <span class="queue-lvl">L-012</span>
+                    <span class="queue-badge-no-sk">ШК не задан</span>
+                  </div>
+                  <span class="queue-remove">✕</span>
+                </div>
+              </div>
+              <div style="margin-top:8px;">
+                <button type="button" class="btn btn-primary" style="width:100%;font-size:11px;">✓ Подтвердить добавление (3)</button>
+              </div>
+            </div>
+
+            <div class="batch-divider"></div>
+
+            <div>
+              <div class="batch-section-label">Реквизиты (применяются к кодам выше)</div>
+              <div class="meta-grid">
+                <div class="meta-field"><label>Локация</label><select><option>Морозильник А-1</option></select></div>
+                <div class="meta-field"><label>Биоматериал</label><select><option>Serum</option></select></div>
+                <div class="meta-field"><label>Полка</label><input class="input" value="2" style="font-size:11px;height:28px;" /></div>
+                <div class="meta-field"><label>Рэк</label><input class="input" value="A" style="font-size:11px;height:28px;" /></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <div class="pane-right">
+        <div style="font-size:13px;font-weight:700;margin-bottom:14px;">Штативы</div>
+        <div class="stand-card active">
+          <div class="stand-card-header">
+            <span class="stand-name">STAND-001</span>
+            <span class="stand-active-badge">активный</span>
+            <span style="font-size:10px;color:var(--text-faint);">9×9</span>
+            <span class="stand-count">2 / 81</span>
+          </div>
+          <!-- 9×9 матрица: 2 filled, 3 queued -->
+          <div class="matrix-wrapper">
+            <div class="matrix" style="grid-template-columns: 18px repeat(9, 28px);">
+              <div></div>
+              <div class="matrix-col-label">1</div><div class="matrix-col-label">2</div><div class="matrix-col-label">3</div>
+              <div class="matrix-col-label">4</div><div class="matrix-col-label">5</div><div class="matrix-col-label">6</div>
+              <div class="matrix-col-label">7</div><div class="matrix-col-label">8</div><div class="matrix-col-label">9</div>
+
+              <div class="matrix-row-label">A</div>
+              <div class="matrix-cell filled">A1</div>
+              <div class="matrix-cell filled">A2</div>
+              <div class="matrix-cell queued">A3</div>
+              <div class="matrix-cell queued">A4</div>
+              <div class="matrix-cell queued">A5</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div>
+
+              <div class="matrix-row-label">B</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+
+              <div class="matrix-row-label">C</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+
+              <div class="matrix-row-label">D</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+            </div>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:12px;align-items:center;font-size:11px;color:var(--text-faint);">
+            <span style="display:inline-flex;align-items:center;gap:4px;">
+              <span style="display:inline-block;width:10px;height:10px;background:var(--cell-filled);border-radius:2px;"></span> заполнено (2)
+            </span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">
+              <span style="display:inline-block;width:10px;height:10px;background:var(--cell-queued);border:1px solid var(--accent);border-radius:2px;"></span> в очереди (3, ШК не задан)
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <div class="action-bar-info">Готово к сохранению: <strong>2 / 2</strong> · В очереди (не подтверждено): <strong>3</strong></div>
+      <button type="button" class="btn btn-danger btn-sm">Очистить всё</button>
+      <button type="button" class="btn btn-primary" style="opacity:0.4;cursor:not-allowed;">Сохранить (2)</button>
+      <span style="font-size:10px;color:var(--text-faint);margin-left:-8px;">↑ сначала подтвердите очередь</span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================================================
+     МОК (г): Live-подсветка hover (перспектива)
+     ================================================================ -->
+<div class="screen-block">
+  <div class="screen-label">Мок (г) · Hover на ячейку матрицы · НА ПЕРСПЕКТИВУ, вне текущего scope</div>
+  <div class="screen-title">Тултип с биоматериалом и номерами аликвоты при наведении</div>
+  <div class="screen-desc">
+    Фича вне текущего scope — показана для полноты картины. При наведении на заполненную ячейку штатива всплывает карточка с данными аликвоты. Подведите мышь к тёмно-зелёным ячейкам ниже, чтобы увидеть демо.
+  </div>
+
+  <div class="tooltip-demo-wrap">
+    <div class="tooltip-demo-label">НА ПЕРСПЕКТИВУ — hover-демо ниже интерактивно в браузере (CSS :hover)</div>
+    <div class="matrix" style="grid-template-columns: 18px repeat(9, 28px);display:inline-grid;gap:3px;padding:8px;background:var(--surface-muted);border-radius:6px;border:1px solid var(--hairline);">
+      <div></div>
+      <div class="matrix-col-label">1</div><div class="matrix-col-label">2</div><div class="matrix-col-label">3</div>
+      <div class="matrix-col-label">4</div><div class="matrix-col-label">5</div><div class="matrix-col-label">6</div>
+      <div class="matrix-col-label">7</div><div class="matrix-col-label">8</div><div class="matrix-col-label">9</div>
+
+      <div class="matrix-row-label">A</div>
+      <div class="matrix-cell filled has-tooltip">
+        A1
+        <div class="cell-tooltip">
+          <div style="font-weight:700;margin-bottom:3px;">A1</div>
+          <div>ШК: B-A001</div>
+          <div>ЛВЛ: L-001</div>
+          <div>Биомат.: PBMC</div>
+        </div>
+      </div>
+      <div class="matrix-cell filled has-tooltip">
+        A2
+        <div class="cell-tooltip">
+          <div style="font-weight:700;margin-bottom:3px;">A2</div>
+          <div>ШК: B-A002</div>
+          <div>ЛВЛ: —</div>
+          <div>Биомат.: PBMC</div>
+        </div>
+      </div>
+      <div class="matrix-cell filled has-tooltip">
+        A3
+        <div class="cell-tooltip">
+          <div style="font-weight:700;margin-bottom:3px;">A3</div>
+          <div>ШК: — (не задан)</div>
+          <div>ЛВЛ: L-003</div>
+          <div>Биомат.: Serum</div>
+        </div>
+      </div>
+      <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+      <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+      <div class="matrix-row-label">B</div>
+      <div class="matrix-cell filled has-tooltip">
+        B1
+        <div class="cell-tooltip">
+          <div style="font-weight:700;margin-bottom:3px;">B1</div>
+          <div>ШК: B-A004</div>
+          <div>ЛВЛ: L-004</div>
+          <div>Биомат.: PBMC</div>
+        </div>
+      </div>
+      <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+      <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+      <div class="matrix-cell"></div><div class="matrix-cell"></div>
+      <div class="matrix-row-label">C</div>
+      <div class="matrix-cell reserved"></div>
+      <div class="matrix-cell reserved"></div>
+      <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+      <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+      <div class="matrix-row-label">D</div>
+      <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+      <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+      <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+      <div class="matrix-row-label">E</div>
+      <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+      <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+      <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+    </div>
+
+    <div style="margin-top:12px;display:flex;gap:14px;align-items:center;font-size:11px;color:var(--text-faint);">
+      <span style="display:inline-flex;align-items:center;gap:4px;">
+        <span style="display:inline-block;width:10px;height:10px;background:var(--cell-filled);border-radius:2px;"></span> заполнено (hover для данных)
+      </span>
+      <span style="display:inline-flex;align-items:center;gap:4px;">
+        <span style="display:inline-block;width:10px;height:10px;background:repeating-linear-gradient(45deg,#E2E8F0 0 4px,#64748B 4px 6px);border-radius:2px;"></span> зарезервировано («000»)
+      </span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================================================
+     МОК (д): После "Зафиксировать расположение" + переключение штатива
+     ================================================================ -->
+<div class="screen-block">
+  <div class="screen-label">Мок (д) · S3_Filling → после фиксации · Переключение штатива</div>
+  <div class="screen-title">Расположение зафиксировано: queued → confirmed. Матрица не изменилась — аликвоты остались на своих местах.</div>
+  <div class="screen-desc">
+    После нажатия «Зафиксировать расположение»: queued-ячейки (светло-зелёные, включая перетащенные вручную) переходят в filled (тёмно-зелёные). Никакой перепаковки — аликвоты стоят ровно там, где лаборант видел в матрице. Список в «Партии» очищается. Лаборант кликает по карточке STAND-002 (6×8) — она становится активной, контейнер «Партия» переключается на неё. Action bar разблокирован: все аликвоты подтверждены.
+  </div>
+  <div class="app-shell">
+    <div class="app-header">
+      <span class="header-title">Добавить образцы</span>
+      <span class="header-sep">·</span>
+      <span class="header-badge">Проект: <span class="badge-val">CN0</span></span>
+      <span class="header-sep">·</span>
+      <span class="header-badge">Штатив: <span class="badge-val">STAND-002</span> <span style="font-size:10px;color:var(--accent)">(активный)</span></span>
+      <span class="header-sep">·</span>
+      <span class="header-badge">Аликвот: <span class="badge-val">8</span></span>
+    </div>
+
+    <div class="two-pane">
+      <div class="pane-left">
+        <div>
+          <div class="section-label">Проект</div>
+          <select style="width:100%;height:32px;border:1px solid var(--hairline);border-radius:6px;padding:0 8px;font-size:12px;"><option>CN0 — Когорта нейро</option></select>
+        </div>
+
+        <div>
+          <div class="section-label">Штатив</div>
+          <div style="font-size:11px;color:var(--text-faint);margin-bottom:6px;">Введите ШК или отсканируйте</div>
+          <div class="field-row">
+            <input class="input success" style="font-family:var(--mono)" value="STAND-002" readonly />
+            <button type="button" class="btn btn-outline btn-sm">+ Ещё</button>
+          </div>
+          <div style="font-size:10px;color:var(--success);margin-top:4px;">✓ Активный: STAND-002 · 6×8</div>
+        </div>
+
+        <div>
+          <div class="section-label">Сканер кодов</div>
+          <div class="mode-toggle">
+            <div class="mode-tab active">только ШК</div>
+            <div class="mode-tab">только ЛВЛ</div>
+            <div class="mode-tab">оба</div>
+          </div>
+          <div class="field-row" style="margin-top:8px;">
+            <input class="input focused" style="font-family:var(--mono)" placeholder="Введите или отсканируйте…" />
+            <button type="button" class="btn btn-outline btn-sm">В список</button>
+          </div>
+        </div>
+
+        <!-- BATCH GROUP: пустая очередь + реквизиты для STAND-002 -->
+        <div class="batch-group">
+          <div class="batch-group-header">
+            <span class="batch-group-title">Партия</span>
+            <span class="batch-group-stand">STAND-002</span>
+          </div>
+          <div class="batch-group-body">
+
+            <div>
+              <div class="batch-section-label">Очередь</div>
+              <div style="padding:10px;background:var(--surface);border-radius:6px;border:1px solid var(--hairline);">
+                <div style="font-size:11px;color:var(--text-faint);text-align:center;">
+                  Очередь пуста — все коды подтверждены
+                </div>
+                <div style="text-align:center;margin-top:4px;font-size:18px;">✓</div>
+              </div>
+            </div>
+
+            <div class="batch-divider"></div>
+
+            <div>
+              <div class="batch-section-label">Реквизиты (применяются к кодам выше)</div>
+              <div class="meta-grid">
+                <div class="meta-field"><label>Локация</label><select><option>Морозильник А-1</option></select></div>
+                <div class="meta-field"><label>Биоматериал</label><select><option>PBMC</option></select></div>
+                <div class="meta-field"><label>Полка</label><input class="input" value="3" style="font-size:11px;height:28px;" /></div>
+                <div class="meta-field"><label>Рэк</label><input class="input" value="B" style="font-size:11px;height:28px;" /></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-right">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <span style="font-size:13px;font-weight:700;">Штативы</span>
+          <span style="font-size:11px;color:var(--text-muted);">2 штатива</span>
+        </div>
+
+        <!-- STAND-001: неактивный, 9×9 -->
+        <div class="stand-card" style="opacity:0.75;cursor:pointer;" title="Клик — сделать активным">
+          <div class="stand-card-header">
+            <span class="stand-name">STAND-001</span>
+            <span style="font-size:10px;color:var(--text-faint);">9×9</span>
+            <span class="stand-count">8 / 81</span>
+            <span style="font-size:10px;color:var(--text-faint);">клик → активный</span>
+          </div>
+          <div class="matrix-wrapper">
+            <div class="matrix" style="grid-template-columns: 18px repeat(9, 22px);gap:2px;padding:5px;">
+              <div></div>
+              <div class="matrix-col-label">1</div><div class="matrix-col-label">2</div><div class="matrix-col-label">3</div>
+              <div class="matrix-col-label">4</div><div class="matrix-col-label">5</div><div class="matrix-col-label">6</div>
+              <div class="matrix-col-label">7</div><div class="matrix-col-label">8</div><div class="matrix-col-label">9</div>
+              <div class="matrix-row-label">A</div>
+              <div class="matrix-cell filled" style="width:22px;height:22px;font-size:7px;">A1</div>
+              <div class="matrix-cell filled" style="width:22px;height:22px;font-size:7px;">A2</div>
+              <div class="matrix-cell filled" style="width:22px;height:22px;font-size:7px;">A3</div>
+              <div class="matrix-cell filled" style="width:22px;height:22px;font-size:7px;">A4</div>
+              <div class="matrix-cell filled" style="width:22px;height:22px;font-size:7px;">A5</div>
+              <div class="matrix-cell" style="width:22px;height:22px;"></div><div class="matrix-cell" style="width:22px;height:22px;"></div>
+              <div class="matrix-cell" style="width:22px;height:22px;"></div><div class="matrix-cell" style="width:22px;height:22px;"></div>
+              <div class="matrix-row-label">B</div>
+              <div class="matrix-cell filled" style="width:22px;height:22px;font-size:7px;">B1</div>
+              <div class="matrix-cell filled" style="width:22px;height:22px;font-size:7px;">B2</div>
+              <div class="matrix-cell filled" style="width:22px;height:22px;font-size:7px;">B3</div>
+              <div class="matrix-cell" style="width:22px;height:22px;"></div><div class="matrix-cell" style="width:22px;height:22px;"></div>
+              <div class="matrix-cell" style="width:22px;height:22px;"></div><div class="matrix-cell" style="width:22px;height:22px;"></div>
+              <div class="matrix-cell" style="width:22px;height:22px;"></div><div class="matrix-cell" style="width:22px;height:22px;"></div>
+              <div class="matrix-row-label">C</div>
+              <div class="matrix-cell" style="width:22px;height:22px;"></div><div class="matrix-cell" style="width:22px;height:22px;"></div>
+              <div class="matrix-cell" style="width:22px;height:22px;"></div><div class="matrix-cell" style="width:22px;height:22px;"></div>
+              <div class="matrix-cell" style="width:22px;height:22px;"></div><div class="matrix-cell" style="width:22px;height:22px;"></div>
+              <div class="matrix-cell" style="width:22px;height:22px;"></div><div class="matrix-cell" style="width:22px;height:22px;"></div>
+              <div class="matrix-cell" style="width:22px;height:22px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STAND-002: активный, 6×8 -->
+        <div class="stand-card active">
+          <div class="stand-card-header">
+            <span class="stand-name">STAND-002</span>
+            <span class="stand-active-badge">активный</span>
+            <span style="font-size:10px;color:var(--text-faint);">6×8</span>
+            <span class="stand-count">0 / 48</span>
+            <button type="button" class="btn btn-ghost btn-sm">✕</button>
+          </div>
+          <!-- 6×8 матрица пустая -->
+          <div class="matrix-wrapper">
+            <div class="matrix" style="grid-template-columns: 18px repeat(8, 28px);">
+              <div></div>
+              <div class="matrix-col-label">1</div><div class="matrix-col-label">2</div><div class="matrix-col-label">3</div>
+              <div class="matrix-col-label">4</div><div class="matrix-col-label">5</div><div class="matrix-col-label">6</div>
+              <div class="matrix-col-label">7</div><div class="matrix-col-label">8</div>
+              <div class="matrix-row-label">A</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-row-label">B</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-row-label">C</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-row-label">D</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-row-label">E</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-row-label">F</div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div><div class="matrix-cell"></div>
+              <div class="matrix-cell"></div><div class="matrix-cell"></div>
+            </div>
+          </div>
+          <div style="margin-top:8px;font-size:11px;color:var(--text-faint);text-align:center;">
+            Пустой штатив. Начните сканировать — ячейки заполнятся.
+          </div>
+        </div>
+
+        <div class="ribbon ribbon-ok" style="margin-top:8px;">
+          <span>Тост (появился и исчезнет): Зафиксировано 3 аликвоты → STAND-001 (A3, A4, A5)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action bar — разблокирован -->
+    <div class="action-bar">
+      <div class="action-bar-info">Готово к сохранению: <strong>8 / 8</strong> · Штативов: 2</div>
+      <button type="button" class="btn btn-danger btn-sm">Очистить всё</button>
+      <button type="button" class="btn btn-primary">Сохранить (8)</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================================================
+     СПРАВОЧНИК: Модель идентичности аликвоты
+     ================================================================ -->
+<div style="max-width:760px;background:var(--surface);border:1.5px solid var(--hairline);border-radius:8px;padding:20px;margin-bottom:48px;">
+  <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px;">Модель идентичности аликвоты — финальные правила</div>
+  <table style="width:100%;border-collapse:collapse;font-size:12px;">
+    <thead>
+      <tr style="border-bottom:1px solid var(--hairline);">
+        <th style="text-align:left;padding:4px 8px;color:var(--text-muted);">Поле</th>
+        <th style="text-align:left;padding:4px 8px;color:var(--text-muted);">Свойство</th>
+        <th style="text-align:left;padding:4px 8px;color:var(--text-muted);">Поведение при дубле</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom:1px solid var(--hairline);">
+        <td style="padding:6px 8px;font-family:var(--mono);font-weight:700;">ШК (aliquot_number)</td>
+        <td style="padding:6px 8px;">Неуникален. Может повторяться.</td>
+        <td style="padding:6px 8px;color:var(--warning-text);">Предупреждение в UI. Не блокирует.</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--hairline);">
+        <td style="padding:6px 8px;font-family:var(--mono);font-weight:700;">ЛВЛ (lvl)</td>
+        <td style="padding:6px 8px;">Физический ШК производителя. Глобально уникален. Есть не у всех пробирок.</td>
+        <td style="padding:6px 8px;color:var(--danger);font-weight:600;">Жёсткая ошибка. Блокирует добавление.</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 8px;font-family:var(--mono);font-weight:700;">Инвариант</td>
+        <td style="padding:6px 8px;" colspan="2">Хотя бы один из двух кодов (ШК или ЛВЛ) должен присутствовать. Оба пустых — невалидно.</td>
+      </tr>
+    </tbody>
+  </table>
+  <div style="margin-top:12px;font-size:11px;color:var(--text-muted);">
+    Режим «только ЛВЛ» создаёт аликвоты с <code>aliquot_number = null</code> и заполненным <code>lvl</code> — это разрешено.
+  </div>
+</div>
+
+<div style="font-size:11px;color:var(--text-faint);padding-bottom:32px;">
+  sampleAdd v2 · материалы для обсуждения · не продакшн-код
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1 @@
+ALTER TABLE "sample_import_jobs" ADD COLUMN "result_file" "bytea";

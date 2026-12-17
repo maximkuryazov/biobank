@@ -1,0 +1,2 @@
+CREATE INDEX "samples_aliquot_number_active_idx" ON "samples" USING btree ("aliquot_number") WHERE aliquot_number IS NOT NULL AND deleted_at IS NULL;--> statement-breakpoint
+CREATE INDEX "samples_patient_number_active_idx" ON "samples" USING btree ("patient_number") WHERE patient_number IS NOT NULL AND deleted_at IS NULL;
